@@ -5,6 +5,7 @@ import { createPortal } from 'react-dom';
 
 import { libMessages } from '../../contexts/LanguageContext/libMessages';
 import { foldDiacritics } from '../../helpers/Search';
+import { breakpoints } from '../../hooks/useBreakpoint';
 import { useMessages } from '../../hooks/useLanguage';
 import { Button } from '../Button';
 import { Icon, type IconName } from '../Icon';
@@ -334,19 +335,27 @@ export const Dropdown: React.FC<DropdownProps> = ({
             if (usePortal) {
                 const available = Math.max(0, (openUpward ? spaceAbove : spaceBelow) - gap);
 
+                const viewportWidth = document.documentElement.clientWidth;
+                const isPhone = viewportWidth <= breakpoints.mobile.max;
+
                 const menu = menuRef.current;
-                if (menu && menuWidthRef.current === null) {
+                if (!isPhone && menu && menuWidthRef.current === null) {
                     const currentWidth = menu.style.width;
                     menu.style.width = 'max-content';
                     menuWidthRef.current = menu.offsetWidth;
                     menu.style.width = currentWidth;
                 }
 
-                // As wide as the options need, never narrower than the field, and
-                // nudged left when it would otherwise run off the viewport.
+                // On a phone the field already spans the usable width of its page, drawer or
+                // modal, so the menu matches it: growing to fit the options would push it past
+                // the edge of that surface. Only a narrow field (a Month picker beside Day and
+                // Year) lets it grow, to a width the list stays usable at.
+                // Elsewhere it is as wide as the options need, never narrower than the field.
+                // Either way it is nudged left when it would otherwise run off the viewport.
+                const minPhoneMenuWidth = 240;
                 const maxMenuWidth = 360;
-                const viewportWidth = document.documentElement.clientWidth;
-                const width = Math.max(rect.width, Math.min(menuWidthRef.current ?? rect.width, maxMenuWidth, viewportWidth - gap * 2));
+                const wantedWidth = isPhone ? minPhoneMenuWidth : Math.min(menuWidthRef.current ?? rect.width, maxMenuWidth);
+                const width = Math.max(rect.width, Math.min(wantedWidth, viewportWidth - gap * 2));
 
                 setPortalPosition({
                     // Fixed coordinates: no scroll offset added.
