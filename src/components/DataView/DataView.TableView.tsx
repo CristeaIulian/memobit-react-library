@@ -226,65 +226,71 @@ export function TableView<T>({
         return data.map((row, index) => renderTableRow(row, index));
     };
 
+    // An empty table has nothing to sort or select, so the header is only noise above the empty state.
+    // Column filters keep it: they may be what emptied the table, and they are the way back.
+    const showHeader = data.length > 0 || hasFilters;
+
     return (
         <table>
-            <thead>
-                {/* Column header row */}
-                <tr>
-                    {showTimeline && <th className="data-view__timeline-cell" />}
-                    {selectable && (
-                        <th className="data-view__checkbox">
-                            <Checkbox checked={allVisibleSelected} indeterminate={someVisibleSelected} onChange={onToggleVisibleSelection} />
-                        </th>
-                    )}
-                    {columns.map(column => {
-                        const colStyle: React.CSSProperties = {};
-                        if (columnWidths[column.key]) colStyle.width = columnWidths[column.key];
-                        if (column.minWidth) colStyle.minWidth = column.minWidth;
-                        return (
-                            <th
-                                key={column.key}
-                                style={Object.keys(colStyle).length > 0 ? colStyle : undefined}
-                                className={column.sortable ? 'is-sortable' : ''}
-                                onClick={() => onToggleSort(column)}
-                            >
-                                <span className="data-view__th-content">
-                                    {renderColumnLabel(column)}
-                                    {column.sortable && <SortIcon state={sortKey === column.key ? sortDirection : 'unsorted'} />}
-                                </span>
-                                <span
-                                    className="data-view__resizer"
-                                    onMouseDown={event => onResizeStart(event, column.key)}
-                                    onClick={event => event.stopPropagation()}
-                                />
+            {showHeader && (
+                <thead>
+                    {/* Column header row */}
+                    <tr>
+                        {showTimeline && <th className="data-view__timeline-cell" />}
+                        {selectable && (
+                            <th className="data-view__checkbox">
+                                <Checkbox checked={allVisibleSelected} indeterminate={someVisibleSelected} onChange={onToggleVisibleSelection} />
                             </th>
-                        );
-                    })}
-                    {actions && (
-                        <th className="data-view__actions-header" style={actionsWidth ? { width: actionsWidth } : undefined}>
-                            {t.actions}
-                        </th>
-                    )}
-                </tr>
-
-                {/* Filter row (only when at least one column has a filter) */}
-                {hasFilters && (
-                    <tr className="data-view__filter-row">
-                        {showTimeline && <td className="data-view__filter-cell data-view__filter-cell--spacer" />}
-                        {selectable && <td className="data-view__filter-cell data-view__filter-cell--spacer" />}
-                        {columns.map(column => (
-                            <td
-                                key={column.key}
-                                className="data-view__filter-cell"
-                                style={columnWidths[column.key] ? { width: columnWidths[column.key] } : undefined}
-                            >
-                                {column.filter ?? null}
-                            </td>
-                        ))}
-                        {actions && <td className="data-view__filter-cell data-view__filter-cell--spacer" />}
+                        )}
+                        {columns.map(column => {
+                            const colStyle: React.CSSProperties = {};
+                            if (columnWidths[column.key]) colStyle.width = columnWidths[column.key];
+                            if (column.minWidth) colStyle.minWidth = column.minWidth;
+                            return (
+                                <th
+                                    key={column.key}
+                                    style={Object.keys(colStyle).length > 0 ? colStyle : undefined}
+                                    className={column.sortable ? 'is-sortable' : ''}
+                                    onClick={() => onToggleSort(column)}
+                                >
+                                    <span className="data-view__th-content">
+                                        {renderColumnLabel(column)}
+                                        {column.sortable && <SortIcon state={sortKey === column.key ? sortDirection : 'unsorted'} />}
+                                    </span>
+                                    <span
+                                        className="data-view__resizer"
+                                        onMouseDown={event => onResizeStart(event, column.key)}
+                                        onClick={event => event.stopPropagation()}
+                                    />
+                                </th>
+                            );
+                        })}
+                        {actions && (
+                            <th className="data-view__actions-header" style={actionsWidth ? { width: actionsWidth } : undefined}>
+                                {t.actions}
+                            </th>
+                        )}
                     </tr>
-                )}
-            </thead>
+
+                    {/* Filter row (only when at least one column has a filter) */}
+                    {hasFilters && (
+                        <tr className="data-view__filter-row">
+                            {showTimeline && <td className="data-view__filter-cell data-view__filter-cell--spacer" />}
+                            {selectable && <td className="data-view__filter-cell data-view__filter-cell--spacer" />}
+                            {columns.map(column => (
+                                <td
+                                    key={column.key}
+                                    className="data-view__filter-cell"
+                                    style={columnWidths[column.key] ? { width: columnWidths[column.key] } : undefined}
+                                >
+                                    {column.filter ?? null}
+                                </td>
+                            ))}
+                            {actions && <td className="data-view__filter-cell data-view__filter-cell--spacer" />}
+                        </tr>
+                    )}
+                </thead>
+            )}
             <tbody>{renderBody()}</tbody>
         </table>
     );
