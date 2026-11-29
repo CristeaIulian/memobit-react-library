@@ -1,6 +1,8 @@
 import { useCallback, useMemo, useState } from 'react';
 
+import { libMessages } from '../../contexts/LanguageContext/libMessages';
 import { format2Digits } from '../../helpers/Numbers';
+import { useMessages } from '../../hooks/useLanguage';
 import { Button } from '../Button';
 import { Icon } from '../Icon';
 import { InputSearch } from '../InputSearch';
@@ -40,6 +42,7 @@ interface SuggestionsListProps {
 const capLimit = 10;
 
 export const SuggestionsList = ({ data, label, title, tooltip, enableSearch = false, onRowClick }: SuggestionsListProps) => {
+    const t = useMessages(libMessages);
     const [isVisible, setIsVisible] = useState(false);
     const [isShowMoreEnabled, setShowMoreEnabled] = useState(false);
     const [searchValue, setSearchValue] = useState('');
@@ -94,11 +97,11 @@ export const SuggestionsList = ({ data, label, title, tooltip, enableSearch = fa
         () => (
             <div className="list-suggestions-list">
                 <Tooltip title={tooltip}>
-                    <legend>{title || 'Suggestions'}</legend>
+                    <legend>{title || t.suggestionsTitle}</legend>
                 </Tooltip>
                 {enableSearch && (
                     <div className="list-suggestions-list-search">
-                        <InputSearch value={searchValue} onChange={setSearchValue} placeholder="Search suggestions..." />
+                        <InputSearch value={searchValue} onChange={setSearchValue} placeholder={t.searchSuggestions} />
                     </div>
                 )}
                 <div className="list-suggestions-list-rows">
@@ -108,7 +111,7 @@ export const SuggestionsList = ({ data, label, title, tooltip, enableSearch = fa
                             className="list-suggestions-list-header-cell list-suggestions-list-header-cell--name"
                             onClick={() => toggleSort('name')}
                         >
-                            Name
+                            {t.suggestionsName}
                             <SortIcon state={sortKey === 'name' ? sortDirection : 'unsorted'} />
                         </button>
                         <button
@@ -116,7 +119,7 @@ export const SuggestionsList = ({ data, label, title, tooltip, enableSearch = fa
                             className="list-suggestions-list-header-cell list-suggestions-list-header-cell--value"
                             onClick={() => toggleSort('value')}
                         >
-                            Value
+                            {t.suggestionsValue}
                             <SortIcon state={sortKey === 'value' ? sortDirection : 'unsorted'} />
                         </button>
                     </div>
@@ -143,11 +146,11 @@ export const SuggestionsList = ({ data, label, title, tooltip, enableSearch = fa
                             </div>
                         );
                     })}
-                    {slicedData.length === 0 && <div className="list-suggestions-list-empty">No results found</div>}
+                    {slicedData.length === 0 && <div className="list-suggestions-list-empty">{t.suggestionsNoResults}</div>}
                 </div>
                 {moreThanCapLimit && (
                     <span className="link" onClick={toggleShowMore}>
-                        Show {isShowMoreEnabled ? 'less' : 'more'}
+                        {t.suggestionsShowMore(isShowMoreEnabled)}
                     </span>
                 )}
             </div>
@@ -161,6 +164,7 @@ export const SuggestionsList = ({ data, label, title, tooltip, enableSearch = fa
             slicedData,
             sortKey,
             sortDirection,
+            t,
             title,
             toggleShowMore,
             toggleSort,
@@ -172,7 +176,7 @@ export const SuggestionsList = ({ data, label, title, tooltip, enableSearch = fa
         <div className="suggestions-list">
             <div>
                 <Button icon={isVisible ? 'caret-up' : 'caret-down'} onClick={toggleList}>
-                    {isVisible ? 'Hide' : 'Show'} {label} suggestions
+                    {t.suggestionsToggle(isVisible, label)}
                 </Button>
             </div>
             {isVisible && suggestionListContent}

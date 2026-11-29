@@ -160,6 +160,15 @@ const en = {
 
     // Banner
     dismiss: 'Dismiss',
+
+    // SuggestionsList
+    suggestionsToggle: (isVisible: boolean, label?: string) => `${isVisible ? 'Hide' : 'Show'}${label ? ` ${label}` : ''} suggestions`,
+    suggestionsTitle: 'Suggestions',
+    searchSuggestions: 'Search suggestions...',
+    suggestionsName: 'Name',
+    suggestionsValue: 'Value',
+    suggestionsNoResults: 'No results found',
+    suggestionsShowMore: (isShowingAll: boolean): string => (isShowingAll ? 'Show less' : 'Show more'),
 };
 
 const ro: typeof en = {
@@ -318,6 +327,15 @@ const ro: typeof en = {
 
     // Banner
     dismiss: 'Închide',
+
+    // SuggestionsList
+    suggestionsToggle: (isVisible, label) => `${isVisible ? 'Ascunde' : 'Arată'} sugestii${label ? `: ${label}` : ''}`,
+    suggestionsTitle: 'Sugestii',
+    searchSuggestions: 'Caută în sugestii...',
+    suggestionsName: 'Nume',
+    suggestionsValue: 'Valoare',
+    suggestionsNoResults: 'Niciun rezultat',
+    suggestionsShowMore: isShowingAll => (isShowingAll ? 'Arată mai puține' : 'Arată mai multe'),
 };
 
 export type LibMessages = typeof en;
