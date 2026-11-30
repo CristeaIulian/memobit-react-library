@@ -81,6 +81,7 @@ import { MiniStatsCardPage } from './pages/MiniStatsCardPage';
 import { ModalPage } from './pages/ModalPage';
 import { NavBarPage } from './pages/NavBarPage';
 import { NotificationsPanelPage } from './pages/NotificationsPanelPage';
+import { PageShellPage } from './pages/PageShellPage';
 import { PaginationPage } from './pages/PaginationPage';
 import { PieChartPage } from './pages/PieChartPage';
 import { PopoverPage } from './pages/PopoverPage';
@@ -216,6 +217,7 @@ export const routes: RouteConfig[] = [
     { path: '/navbar', label: 'NavBar', component: NavBarPage },
     { path: '/notifications-panel', label: 'Notifications Panel', component: NotificationsPanelPage },
     { path: '/pagination', label: 'Pagination', component: PaginationPage },
+    { path: '/page-shell', label: 'Page Shell', component: PageShellPage },
     { path: '/pie-chart', label: 'PieChart', component: PieChartPage },
     { path: '/popover', label: 'Popover', component: PopoverPage },
     { path: '/progress-bar', label: 'Progress Bar', component: ProgressBarPage },

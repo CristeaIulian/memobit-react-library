@@ -16,12 +16,15 @@ import { PageShellProps } from './PageShell.types';
 import { getHeadingText, getResultLabel, hasViewExtras } from './shellText';
 import { useAppFrame } from './useAppFrame';
 import { useConfirmedActions } from './useConfirmedActions';
+import { useRememberedScroll } from './useRememberedScroll';
 import { WorkbenchPhone } from './WorkbenchPhone';
 
 /**
- * Workbench: a side column holds the app, the primary action, the sections, the filters and the view options;
- * a toolbar above the list holds the title, search, sort and the other actions. Tablets move the sections to an
- * icon rail and the filters into a drawer; phones get a top bar, a filter sheet, a tab bar and a floating action.
+ * Workbench: a side column holds the app and the sections, then the page's filters and view options; a toolbar
+ * above the list holds the title, search, sort and the actions. What every page shares keeps its place from page
+ * to page: the sections sit right under the app, the toolbar keeps one height, and the app's status and menu end
+ * it, with the page's actions joining to their left. Tablets move the sections to an icon rail and the filters
+ * into a drawer; phones get a top bar, a filter sheet, a tab bar and a floating action.
  */
 export const WorkbenchShell: FC<PageShellProps> = props => {
     const { isMobile, isTablet } = useBreakpoint();
@@ -29,6 +32,7 @@ export const WorkbenchShell: FC<PageShellProps> = props => {
     const frame = useAppFrame();
     const [isDrawerOpen, setIsDrawerOpen] = useState(false);
     const { primaryAction, actions, dialog } = useConfirmedActions(props.primaryAction, props.actions ?? []);
+    const sideScroll = useRememberedScroll<HTMLElement>(`side:${frame?.app.name ?? ''}`);
 
     if (isMobile) return <WorkbenchPhone {...props} />;
 
@@ -62,9 +66,8 @@ export const WorkbenchShell: FC<PageShellProps> = props => {
     return (
         <div className={['page-shell', 'page-shell--workbench', isTablet ? 'page-shell--tablet' : 'page-shell--desktop'].join(' ')}>
             {!isTablet && (
-                <aside className="page-shell__side">
+                <aside className="page-shell__side" ref={sideScroll.ref} onScroll={sideScroll.onScroll}>
                     {frame && <AppMark app={frame.app} />}
-                    {primaryAction && <ActionButton action={primaryAction} fullWidth />}
                     {nav.length > 1 && <SideNav nav={nav} appName={frame?.app.name} options={frame?.navOptions} />}
                     {hasFilters && (
                         <div className="page-shell__side-group">
@@ -89,16 +92,11 @@ export const WorkbenchShell: FC<PageShellProps> = props => {
 
             <div className="page-shell__main">
                 <header className="page-shell__toolbar">
-                    {isTablet && hasFilters && (
-                        <Button icon="tune" variant="default" onClick={() => setIsDrawerOpen(true)}>
-                            {t.filters}
-                            {badge}
-                        </Button>
-                    )}
                     {isTablet && frame && nav.length <= 1 && <AppMark app={frame.app} logoOnly />}
                     <div className="page-shell__titles">
                         <h1 className="page-shell__title">{title}</h1>
-                        {heading && <p className="page-shell__heading">{heading}</p>}
+                        {/* The line is kept even when empty, so the toolbar is as tall on every page. */}
+                        <p className="page-shell__heading">{heading || ' '}</p>
                     </div>
                     {/* Without a search box to take the width (or with it on its own row), the controls still sit at the right edge. */}
                     {(!search || isTablet) && <span className="page-shell__spacer" />}
@@ -106,6 +104,13 @@ export const WorkbenchShell: FC<PageShellProps> = props => {
                     {isTablet && status}
                     {isTablet && <PageMenu items={getMenuItems(actions, frameItems, true)} />}
                     {isTablet && <span className="page-shell__break" />}
+                    {/* On the controls row, not before the title, so the title starts at the same place on every page. */}
+                    {isTablet && hasFilters && (
+                        <Button icon="tune" variant="default" onClick={() => setIsDrawerOpen(true)}>
+                            {t.filters}
+                            {badge}
+                        </Button>
+                    )}
                     {search && (
                         <InputSearch
                             className="page-shell__search"
@@ -118,6 +123,7 @@ export const WorkbenchShell: FC<PageShellProps> = props => {
                     {sort && <SortDropdown sort={sort} />}
                     {isTablet && view && <ViewToggle view={view} />}
                     {!isTablet && getButtonActions(actions).map(action => <ActionButton key={action.id} action={action} />)}
+                    {!isTablet && primaryAction && <ActionButton action={primaryAction} />}
                     {!isTablet && status}
                     {!isTablet && <PageMenu items={getMenuItems(actions, frameItems, false)} />}
                 </header>
