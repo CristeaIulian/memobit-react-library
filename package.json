@@ -147,5 +147,8 @@
     "vite-plugin-static-copy": {
       "chokidar": "5.0.0"
     }
+  },
+  "allowScripts": {
+    "@parcel/watcher": false
   }
 }
