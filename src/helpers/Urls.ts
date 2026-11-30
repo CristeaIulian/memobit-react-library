@@ -50,6 +50,11 @@ const TRACKING_PARAMS = new Set([
     'hsa_la',
     'hsa_ol',
     'hsa_kw',
+    // 2Performant (Romanian affiliate network)
+    '2pau',
+    '2ptt',
+    '2ptu',
+    '2pdlst',
     // Mailchimp
     'mc_cid',
     'mc_eid',
