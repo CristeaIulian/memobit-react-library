@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 
 import { Button, type ButtonVariant } from '../Button';
+import { Tooltip } from '../Tooltip';
 
 import './CopyButton.scss';
 
@@ -107,7 +108,10 @@ export const CopyButton: React.FC<CopyButtonProps> = ({
     const statusLabel = status === 'copied' ? copiedLabel : status === 'error' ? errorLabel : label;
     const statusVariant = status === 'copied' && variant === 'ghost' ? 'success' : status === 'error' && variant === 'ghost' ? 'danger' : variant;
 
-    return (
+    // An icon-only button has no visible label, so its status reads in the tooltip instead.
+    const tooltip = title || (iconOnly ? statusLabel : undefined);
+
+    const button = (
         <Button
             className={`copy-button copy-button--${status} ${iconOnly ? 'copy-button--icon-only' : ''} ${className}`}
             disabled={disabled}
@@ -115,11 +119,12 @@ export const CopyButton: React.FC<CopyButtonProps> = ({
             iconVariant={status === 'error' ? 'danger' : status === 'copied' ? 'success' : 'default'}
             onClick={handleCopy}
             size={size}
-            title={title || statusLabel}
             type="button"
             variant={statusVariant}
         >
             {iconOnly ? undefined : children || statusLabel}
         </Button>
     );
+
+    return tooltip ? <Tooltip title={tooltip}>{button}</Tooltip> : button;
 };
