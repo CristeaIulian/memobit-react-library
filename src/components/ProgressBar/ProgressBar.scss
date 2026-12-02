@@ -192,6 +192,28 @@
         }
     }
 
+    // The zone sits under the fill and its edges over it, so it stays readable once the fill reaches it.
+    &__track--ranged .progress-fill {
+        position: relative;
+    }
+
+    &__range,
+    &__range-edges {
+        position: absolute;
+        top: 0;
+        bottom: 0;
+    }
+
+    &__range {
+        background-color: color-mix(in srgb, var(--progress-success-bar-fill-color) 30%, transparent);
+    }
+
+    &__range-edges {
+        border-right: var(--spacing-2) solid var(--progress-success-bar-fill-color);
+        border-left: var(--spacing-2) solid var(--progress-success-bar-fill-color);
+        pointer-events: none;
+    }
+
     &.progress-bar-thin {
         .progress-bar__track {
             height: var(--spacing-6);

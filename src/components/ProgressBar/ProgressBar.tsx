@@ -9,6 +9,12 @@ export type ProgressBarOrientation = 'horizontal' | 'vertical';
 export type ProgressBarLabelPosition = 'inside' | 'above' | 'below' | 'before' | 'after';
 export type ProgressBarLabelAlign = 'left' | 'center' | 'right';
 
+/** A target zone on the track, as percentages of its length. */
+export interface ProgressBarRange {
+    min: number;
+    max: number;
+}
+
 export interface ProgressBarProps {
     animated?: boolean;
     height?: CSSProperties['height'];
@@ -17,6 +23,11 @@ export interface ProgressBarProps {
     labelAlign?: ProgressBarLabelAlign;
     labelPosition?: ProgressBarLabelPosition;
     orientation?: ProgressBarOrientation;
+    /**
+     * Marks the zone the value should land in, for a goal with a floor and a ceiling: tinted under
+     * the fill, with its edges drawn over it. Horizontal bars only.
+     */
+    range?: ProgressBarRange;
     showPercentage?: boolean;
     state?: ProgressBarState;
     striped?: boolean;
@@ -32,6 +43,7 @@ export const ProgressBar = ({
     labelAlign = 'left',
     labelPosition = 'inside',
     orientation = 'horizontal',
+    range,
     showPercentage = true,
     state = 'default',
     striped = false,
@@ -62,6 +74,9 @@ export const ProgressBar = ({
     const showInsideLabel = labelPosition === 'inside' && Boolean(displayText);
     const isVertical = orientation === 'vertical';
     const trackStyle = isVertical && height ? ({ height } as CSSProperties) : undefined;
+    const clampPercent = (percent: number): number => Math.min(100, Math.max(0, percent));
+    const rangeStyle: CSSProperties | null =
+        range && !isVertical ? { left: `${clampPercent(range.min)}%`, width: `${clampPercent(range.max) - clampPercent(range.min)}%` } : null;
     const fillStyle = isVertical ? ({ height: `${clampedValue}%` } as CSSProperties) : ({ width: `${clampedValue}%` } as CSSProperties);
 
     return (
@@ -71,8 +86,10 @@ export const ProgressBar = ({
             }  ${thin ? 'progress-bar-thin' : ''}`}
         >
             {(labelPosition === 'above' || labelPosition === 'before') && displayText && <div className={labelClassNames}>{displayText}</div>}
-            <div className="progress-bar__track" style={trackStyle}>
+            <div className={`progress-bar__track${rangeStyle ? ' progress-bar__track--ranged' : ''}`} style={trackStyle}>
+                {rangeStyle && <div className="progress-bar__range" style={rangeStyle} />}
                 <div className={`${fillClassNames} ${labelPosition === 'after' ? 'progress-bar__label-after' : ''} `} style={fillStyle} />
+                {rangeStyle && <div className="progress-bar__range-edges" style={rangeStyle} />}
                 {showInsideLabel && <span className={`progress-bar__inline-label progress-bar__inline-label-${labelAlign}`}>{displayText}</span>}
             </div>
             {(labelPosition === 'below' || labelPosition === 'after') && displayText && <div className={labelClassNames}>{displayText}</div>}
