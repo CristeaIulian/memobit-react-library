@@ -37,13 +37,15 @@ interface SuggestionsListProps {
     tooltip?: string;
     enableSearch?: boolean;
     onRowClick?: (item: SuggestionsListElement) => void;
+    /** Starts unfolded, for a place where the list is the whole point rather than an extra; it can still be folded. */
+    defaultOpen?: boolean;
 }
 
 const capLimit = 10;
 
-export const SuggestionsList = ({ data, label, title, tooltip, enableSearch = false, onRowClick }: SuggestionsListProps) => {
+export const SuggestionsList = ({ data, label, title, tooltip, enableSearch = false, onRowClick, defaultOpen = false }: SuggestionsListProps) => {
     const t = useMessages(libMessages);
-    const [isVisible, setIsVisible] = useState(false);
+    const [isVisible, setIsVisible] = useState(defaultOpen);
     const [isShowMoreEnabled, setShowMoreEnabled] = useState(false);
     const [searchValue, setSearchValue] = useState('');
     const [sortKey, setSortKey] = useState<'name' | 'value' | null>(null);
