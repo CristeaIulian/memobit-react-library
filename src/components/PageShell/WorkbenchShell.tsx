@@ -7,7 +7,7 @@ import { Button } from '../Button';
 import { Drawer } from '../Drawer';
 import { InputSearch } from '../InputSearch';
 
-import { NavRail, SideNav } from './AppNav';
+import { NavRail, NavToggle, SideNav } from './AppNav';
 import { countActiveFilters } from './filterRules';
 import { AppliedFilters, FilterSections } from './FilterSections';
 import { getButtonActions, getMenuItems } from './menuItems';
@@ -15,6 +15,7 @@ import { ActionButton, AppMark, PageMenu, PagePager, PageTabsRow, SortDropdown, 
 import { PageShellProps } from './PageShell.types';
 import { getHeadingText, getResultLabel, hasViewExtras } from './shellText';
 import { useAppFrame } from './useAppFrame';
+import { useCollapsedNav } from './useCollapsedNav';
 import { useConfirmedActions } from './useConfirmedActions';
 import { useRememberedScroll } from './useRememberedScroll';
 import { WorkbenchPhone } from './WorkbenchPhone';
@@ -24,7 +25,8 @@ import { WorkbenchPhone } from './WorkbenchPhone';
  * above the list holds the title, search, sort and the actions. What every page shares keeps its place from page
  * to page: the sections sit right under the app, the toolbar keeps one height, and the app's status and menu end
  * it, with the page's actions joining to their left. Tablets move the sections to an icon rail and the filters
- * into a drawer; phones get a top bar, a filter sheet, a tab bar and a floating action.
+ * into a drawer; phones get a top bar, a filter sheet, a tab bar and a floating action. On desktop the side column
+ * can be shrunk to the tablet's rail (sections as icons, filters in the drawer), and the choice is remembered.
  */
 export const WorkbenchShell: FC<PageShellProps> = props => {
     const { isMobile, isTablet } = useBreakpoint();
@@ -33,6 +35,7 @@ export const WorkbenchShell: FC<PageShellProps> = props => {
     const [isDrawerOpen, setIsDrawerOpen] = useState(false);
     const { primaryAction, actions, dialog } = useConfirmedActions(props.primaryAction, props.actions ?? []);
     const sideScroll = useRememberedScroll<HTMLElement>(`side:${frame?.app.name ?? ''}`);
+    const collapsedNav = useCollapsedNav(frame?.app.name);
 
     if (isMobile) return <WorkbenchPhone {...props} />;
 
@@ -59,15 +62,25 @@ export const WorkbenchShell: FC<PageShellProps> = props => {
     const hasFilters = filters.length > 0;
     const frameItems = frame?.menuItems ?? [];
     const nav = frame?.nav ?? [];
+    const isNavCollapsed = !isTablet && collapsedNav.isCollapsed;
+    // The sections as a rail and the filters in a drawer: always on tablets, on desktop when the user shrinks the side column.
+    const isRail = isTablet || isNavCollapsed;
+    // The drawer stands in for the side column, so it opens for the view options alone too (toggles, columns), not only for filters.
+    const hasDrawer = hasFilters || (view !== undefined && hasViewExtras(view));
+    const drawerTitle = hasFilters ? t.filters : t.pageView;
 
     const sections = <FilterSections filters={filters} values={values} context="panel" onFilterChange={onFilterChange} />;
     const badge = activeCount > 0 && <span className="page-shell__badge">{activeCount}</span>;
 
     return (
         <div className={['page-shell', 'page-shell--workbench', isTablet ? 'page-shell--tablet' : 'page-shell--desktop'].join(' ')}>
-            {!isTablet && (
+            {!isRail && (
                 <aside className="page-shell__side" ref={sideScroll.ref} onScroll={sideScroll.onScroll}>
-                    {frame && <AppMark app={frame.app} />}
+                    <div className="page-shell__side-top">
+                        {frame && <AppMark app={frame.app} />}
+                        <span className="page-shell__spacer" />
+                        <NavToggle isCollapsed={false} onToggle={collapsedNav.toggle} />
+                    </div>
                     {nav.length > 1 && <SideNav nav={nav} appName={frame?.app.name} options={frame?.navOptions} />}
                     {hasFilters && (
                         <div className="page-shell__side-group">
@@ -89,6 +102,7 @@ export const WorkbenchShell: FC<PageShellProps> = props => {
             )}
 
             {isTablet && nav.length > 1 && <NavRail app={frame?.app} nav={nav} />}
+            {isNavCollapsed && <NavRail app={frame?.app} nav={nav.length > 1 ? nav : []} onExpand={collapsedNav.toggle} />}
 
             <div className="page-shell__main">
                 <header className="page-shell__toolbar">
@@ -105,9 +119,9 @@ export const WorkbenchShell: FC<PageShellProps> = props => {
                     {isTablet && <PageMenu items={getMenuItems(actions, frameItems, true)} />}
                     {isTablet && <span className="page-shell__break" />}
                     {/* On the controls row, not before the title, so the title starts at the same place on every page. */}
-                    {isTablet && hasFilters && (
+                    {isRail && hasDrawer && (
                         <Button icon="tune" variant="default" onClick={() => setIsDrawerOpen(true)}>
-                            {t.filters}
+                            {drawerTitle}
                             {badge}
                         </Button>
                     )}
@@ -121,7 +135,7 @@ export const WorkbenchShell: FC<PageShellProps> = props => {
                         />
                     )}
                     {sort && <SortDropdown sort={sort} />}
-                    {isTablet && view && <ViewToggle view={view} />}
+                    {isRail && view && <ViewToggle view={view} />}
                     {!isTablet && getButtonActions(actions).map(action => <ActionButton key={action.id} action={action} />)}
                     {!isTablet && primaryAction && <ActionButton action={primaryAction} />}
                     {!isTablet && status}
@@ -146,12 +160,12 @@ export const WorkbenchShell: FC<PageShellProps> = props => {
 
             {!isTablet && aside && <aside className="page-shell__aside page-shell__aside--docked">{aside}</aside>}
 
-            {isTablet && hasFilters && (
+            {isRail && hasDrawer && (
                 <Drawer
                     isOpen={isDrawerOpen}
                     onClose={() => setIsDrawerOpen(false)}
                     position="left"
-                    title={t.filters}
+                    title={drawerTitle}
                     footer={
                         <div className="page-shell__drawer-footer">
                             {activeCount > 0 && onClearFilters && (

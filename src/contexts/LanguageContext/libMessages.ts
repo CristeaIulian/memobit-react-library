@@ -88,6 +88,8 @@ const en = {
     pageAscending: 'Ascending',
     pageDescending: 'Descending',
     pageMenu: 'Menu',
+    pageCollapseNav: 'Shrink the sidebar',
+    pageExpandNav: 'Expand the sidebar',
     pageDone: 'Done',
     pageColumnsShown: (shown: number, total: number) => `${shown} of ${total} shown`,
     pageItemCount: (shown: number, total: number, one: string, other: string) =>
@@ -256,6 +258,8 @@ const ro: typeof en = {
     pageAscending: 'Crescător',
     pageDescending: 'Descrescător',
     pageMenu: 'Meniu',
+    pageCollapseNav: 'Restrânge bara laterală',
+    pageExpandNav: 'Extinde bara laterală',
     pageDone: 'Gata',
     pageColumnsShown: (shown: number, total: number) => `${shown} din ${total} afișate`,
     pageItemCount: (shown: number, total: number, one: string, other: string) =>

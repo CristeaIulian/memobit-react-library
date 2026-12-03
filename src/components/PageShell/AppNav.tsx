@@ -4,6 +4,7 @@ import { libMessages } from '../../contexts/LanguageContext/libMessages';
 import { useMessages } from '../../hooks/useLanguage';
 import { Icon } from '../Icon';
 import { InputSearch } from '../InputSearch';
+import { Tooltip } from '../Tooltip';
 
 import { AppMark } from './PageParts';
 import { AppIdentity, AppNavItem, AppNavOptions } from './PageShell.types';
@@ -126,10 +127,30 @@ const NavGroupHeading: FC<NavGroupHeadingProps> = ({ group, isFolded, canFold, o
         <span className="page-shell__nav-group">{group}</span>
     );
 
-/** Tablet: the app logo and the sections as an icon rail on the left edge. */
-export const NavRail: FC<{ app?: AppIdentity; nav: AppNavItem[] }> = ({ app, nav }) => (
+/** Desktop: shrinks the side column to the icon rail, or expands the rail back to the side column. */
+export const NavToggle: FC<{ isCollapsed: boolean; onToggle: () => void }> = ({ isCollapsed, onToggle }) => {
+    const t = useMessages(libMessages);
+    return (
+        <Tooltip title={isCollapsed ? t.pageExpandNav : t.pageCollapseNav} position="right">
+            <button type="button" className="page-shell__nav-toggle" onClick={onToggle}>
+                <Icon name={isCollapsed ? 'caret-right' : 'caret-left'} size="sm" />
+            </button>
+        </Tooltip>
+    );
+};
+
+interface NavRailProps {
+    app?: AppIdentity;
+    nav: AppNavItem[];
+    /** Desktop only, where the rail is the shrunk side column: expands it back. */
+    onExpand?: () => void;
+}
+
+/** Tablet, or a shrunk desktop side column: the app logo and the sections as an icon rail on the left edge. */
+export const NavRail: FC<NavRailProps> = ({ app, nav, onExpand }) => (
     <nav className="page-shell__rail">
         {app && <AppMark app={app} logoOnly />}
+        {onExpand && <NavToggle isCollapsed onToggle={onExpand} />}
         {nav.map(item => (
             <button key={item.id} type="button" className={itemClass('page-shell__rail-item', item)} onClick={item.onSelect}>
                 <NavIcon item={item} size="md" />
