@@ -115,6 +115,11 @@
             padding: var(--spacing-16) var(--spacing-48) var(--spacing-16) var(--spacing-16);
         }
 
+        // Stacked, the copy's basis would set its height: it takes only what its text needs.
+        &__copy {
+            flex: none;
+        }
+
         &__action {
             width: 100%;
 
