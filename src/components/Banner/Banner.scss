@@ -36,8 +36,10 @@
         --banner-border-color: color-mix(in srgb, var(--button-danger-background-color) 45%, var(--card-border-color));
     }
 
+    // The action sits beside the copy while the copy keeps a readable width, else it wraps below it.
     &__content {
         display: flex;
+        flex-wrap: wrap;
         align-items: center;
         justify-content: space-between;
         gap: var(--spacing-24);
@@ -46,6 +48,7 @@
     }
 
     &__copy {
+        flex: 1 1 var(--spacing-200);
         min-width: 0;
     }
 
