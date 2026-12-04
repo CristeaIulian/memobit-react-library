@@ -112,6 +112,7 @@ export const DrawerPage: React.FC = () => {
     const [isIconDrawerOpen, setIconDrawerOpen] = useState<boolean>(false);
     const [isBookDetailDrawerOpen, setBookDetailDrawerOpen] = useState<boolean>(false);
     const [isPersistentDrawerOpen, setPersistentDrawerOpen] = useState<boolean>(false);
+    const [isBottomSheetOpen, setBottomSheetOpen] = useState<boolean>(false);
     const [bookPage, setBookPage] = useState<number>(177);
     const [notePage, setNotePage] = useState<number | undefined>(undefined);
     const bookProgress = Math.round((bookPage / 248) * 100);
@@ -119,7 +120,7 @@ export const DrawerPage: React.FC = () => {
     return (
         <div className="drawer-page">
             <h1>Drawer Component</h1>
-            <p>A drawer component that slides in from the left or right side of the screen.</p>
+            <p>A drawer component that slides in from the left or right side of the screen, or up from the bottom as a sheet.</p>
 
             <section className="page-section">
                 <h2>Basic Drawers</h2>
@@ -156,6 +157,28 @@ export const DrawerPage: React.FC = () => {
                                 <li>Settings panel</li>
                                 <li>Details view</li>
                             </ul>
+                        </Drawer>
+                    </div>
+                </div>
+            </section>
+
+            <section className="page-section">
+                <h2>Bottom Sheet</h2>
+
+                <div className="showcase-group">
+                    <h3>Form in a sheet, action pinned at the bottom</h3>
+                    <div className="component-group">
+                        <Button onClick={() => setBottomSheetOpen(true)}>Open Bottom Sheet</Button>
+                        <Drawer
+                            isOpen={isBottomSheetOpen}
+                            onClose={() => setBottomSheetOpen(false)}
+                            position="bottom"
+                            width="560px"
+                            title="Add food"
+                            primary={{ text: 'Add to dinner', icon: 'plus', variant: 'success', onClick: () => setBottomSheetOpen(false) }}
+                        >
+                            <InputText label="Name" placeholder="e.g. Grandma's stew" />
+                            <p>The sheet grows with its content up to most of the screen, then scrolls; the actions stay in reach.</p>
                         </Drawer>
                     </div>
                 </div>

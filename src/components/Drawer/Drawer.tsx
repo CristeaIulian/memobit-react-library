@@ -9,7 +9,7 @@ import { Tooltip } from '../Tooltip';
 
 import './Drawer.scss';
 
-export type DrawerPosition = 'left' | 'right';
+export type DrawerPosition = 'left' | 'right' | 'bottom';
 
 const DRAWER_BASE_Z_INDEX = 1000;
 
@@ -34,6 +34,10 @@ export interface DrawerHeaderAction {
 export interface DrawerProps {
     isOpen: boolean;
     onClose: () => void;
+    /**
+     * The edge it slides in from. `bottom` makes it a sheet: a grab handle, rounded top corners,
+     * as tall as its content up to most of the screen, as wide as `width` allows (centred).
+     */
     position?: DrawerPosition;
     /** CSS width for the drawer. Accepts any CSS length or expression. */
     width?: string;
@@ -147,6 +151,7 @@ export const Drawer: React.FC<DrawerProps> = ({
         <>
             {showOverlay && <div className="drawer-overlay" onClick={onClose} style={{ zIndex: overlayZIndex }} />}
             <div className={`drawer drawer--${position} ${className}`} style={drawerStyle}>
+                {position === 'bottom' && <span className="drawer__grab" />}
                 <div className="drawer__header">
                     {onBack && (
                         <Tooltip title={backLabel ?? t.back} position="bottom">

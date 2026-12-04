@@ -55,6 +55,53 @@
         --drawer-slide-offset: 100%;
     }
 
+    // A sheet: centred on the bottom edge, as tall as its content, its actions always in reach.
+    &--bottom {
+        top: auto;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        width: min(var(--drawer-width), 100%);
+        max-height: 85dvh;
+        margin: 0 auto;
+        padding-bottom: env(safe-area-inset-bottom, 0px);
+        border-bottom: 0;
+        border-radius: calc(var(--radius) * 2) calc(var(--radius) * 2) 0 0;
+        animation-name: drawerSlideUp;
+
+        .drawer__header,
+        .drawer__footer {
+            background: transparent;
+        }
+
+        .drawer__header {
+            padding-top: var(--spacing-8);
+            border-bottom: 0;
+        }
+
+        .drawer__content {
+            padding-top: 0;
+        }
+
+        .drawer__footer-actions {
+            flex: 1;
+
+            .button {
+                flex: 1;
+                justify-content: center;
+            }
+        }
+    }
+
+    &__grab {
+        flex: none;
+        width: var(--spacing-40);
+        height: var(--spacing-4);
+        margin: var(--spacing-8) auto 0;
+        border-radius: var(--radius-full);
+        background: var(--drawer-border-color);
+    }
+
     &__header {
         @include flex-between;
         flex-shrink: 0;
@@ -150,6 +197,15 @@
     }
 }
 
+@keyframes drawerSlideUp {
+    from {
+        transform: translateY(100%);
+    }
+    to {
+        transform: translateY(0);
+    }
+}
+
 @keyframes drawerSlideIn {
     from {
         transform: translateX(var(--drawer-slide-offset));
@@ -164,6 +220,11 @@
     .drawer {
         width: min(var(--drawer-width), calc(100vw - var(--spacing-32))) !important;
         max-width: var(--drawer-max-width);
+    }
+
+    // A sheet runs edge to edge on a phone.
+    .drawer--bottom {
+        width: 100% !important;
     }
 }
 
