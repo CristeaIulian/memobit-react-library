@@ -6,6 +6,7 @@ export const ToggleButtonsPage: React.FC = () => {
     const [toggleState2, setToggleState2] = useState<string>('option1');
     const [toggleState4, setToggleState4] = useState<string>('view1');
     const [cardState, setCardState] = useState<string>('plan');
+    const [segmentState, setSegmentState] = useState<string>('food');
 
     return (
         <div className="toggle-buttons-page">
@@ -40,6 +41,22 @@ export const ToggleButtonsPage: React.FC = () => {
                                 { key: 'view2', label: 'Week', icon: 'calendar-week' },
                                 { key: 'view3', label: 'Month', icon: 'calendar-month' },
                                 { key: 'view4', label: 'Year', icon: 'calendar-year' },
+                            ]}
+                        />
+                    </div>
+                </div>
+
+                <div className="showcase-group">
+                    <h3>Segmented (sliding pill)</h3>
+                    <div className="component-group">
+                        <ToggleButtons
+                            state={segmentState}
+                            onToggleChange={setSegmentState}
+                            layout="segmented"
+                            states={[
+                                { key: 'food', label: 'Food' },
+                                { key: 'workout', label: 'Workout' },
+                                { key: 'body', label: 'Body' },
                             ]}
                         />
                     </div>

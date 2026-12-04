@@ -18,7 +18,11 @@ interface ToggleProps {
     activeVariant?: ButtonVariant;
     onToggleChange: (mode: string) => void;
     state: string;
-    layout?: 'buttons' | 'cards';
+    /**
+     * `buttons`: joined buttons. `cards`: icon cards. `segmented`: equal segments on a track, with one
+     * pill that slides to the selected segment, for switching between views (tabs in a sheet).
+     */
+    layout?: 'buttons' | 'cards' | 'segmented';
     size?: 'small' | 'medium' | 'large';
     states: ToggleState[];
 }
@@ -32,6 +36,33 @@ export const ToggleButtons: FC<ToggleProps> = ({
     size = 'medium',
 }: ToggleProps) => {
     const { isAtLeast } = useBreakpoint();
+
+    if (layout === 'segmented') {
+        const activeIndex = Math.max(
+            0,
+            states.findIndex(s => s.key === state)
+        );
+
+        return (
+            <div className={`toggle-buttons toggle-buttons--segmented toggle-buttons--${size} toggle-buttons--active-${activeVariant}`}>
+                <span
+                    className="toggle-buttons__pill"
+                    style={{ width: `calc((100% - 2 * var(--spacing-4)) / ${states.length})`, transform: `translateX(${activeIndex * 100}%)` }}
+                />
+                {states.map(s => (
+                    <button
+                        key={s.key}
+                        type="button"
+                        className={`toggle-buttons__segment${state === s.key ? ' toggle-buttons__segment--active' : ''}`}
+                        onClick={() => onToggleChange(s.key)}
+                    >
+                        {s.icon && <Icon name={s.icon} size="sm" />}
+                        {s.label}
+                    </button>
+                ))}
+            </div>
+        );
+    }
 
     if (layout === 'cards') {
         return (
