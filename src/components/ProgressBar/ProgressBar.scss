@@ -220,10 +220,12 @@
         position: absolute;
         top: 0;
         bottom: 0;
-        background-color: var(--progress-danger-bar-fill-color);
+        // A deeper tone of the danger colour, striped with the colour itself: it stays apart from a
+        // fill that is already red. The title colour flips with the theme, so it works in both.
+        background-color: color-mix(in srgb, var(--progress-danger-bar-fill-color) 55%, var(--body-title-color));
         background-image: repeating-linear-gradient(
             -45deg,
-            var(--progress-danger-bar-border-color) 0 var(--spacing-2),
+            var(--progress-danger-bar-fill-color) 0 var(--spacing-2),
             transparent var(--spacing-2) var(--spacing-4)
         );
         border-left: var(--spacing-2) solid var(--body-title-color);
