@@ -24,10 +24,12 @@ export interface DropdownOption {
     disabled?: boolean;
     icon?: IconName;
     label: string;
-    /** Custom node rendered before the icon/label (e.g. an avatar). */
+    /** Custom node rendered before the icon/label (e.g. an avatar), as its own column: the label and suffix wrap beside it. */
     prefix?: React.ReactNode;
     /** What the search box matches instead of `label`, e.g. the label plus its name in another language. Defaults to `label`. */
     searchText?: string;
+    /** Custom node rendered right after the label (e.g. badges). */
+    suffix?: React.ReactNode;
     suffixIcon?: IconName;
     /** Hover-tooltip text (rendered as a native `title` attribute) — useful for
      *  explaining a `disabled` state or adding context to an unfamiliar option. */
@@ -811,9 +813,12 @@ export const Dropdown: React.FC<DropdownProps> = ({
                                 <div className="dropdown-option-content">
                                     <span className="dropdown-option-label">
                                         {option.prefix && <span className="dropdown-option-prefix">{option.prefix}</span>}
-                                        {option.icon && <Icon name={option.icon} />}
-                                        <span>{option.label}</span>
-                                        {option.suffixIcon && <Icon name={option.suffixIcon} />}
+                                        <span className="dropdown-option-text">
+                                            {option.icon && <Icon name={option.icon} />}
+                                            <span>{option.label}</span>
+                                            {option.suffixIcon && <Icon name={option.suffixIcon} />}
+                                            {option.suffix && <span className="dropdown-option-suffix">{option.suffix}</span>}
+                                        </span>
                                     </span>
                                     {option.details && <span className="dropdown-option-details">{option.details}</span>}
                                 </div>

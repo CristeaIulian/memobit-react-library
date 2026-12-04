@@ -471,10 +471,25 @@
                 overflow-wrap: anywhere; // A long word wraps instead of running under the count
 
                 .dropdown-option-label {
-                    display: inline-flex;
+                    display: flex;
                     align-items: center;
                     gap: var(--spacing-8);
                     min-width: 0;
+                }
+
+                .dropdown-option-text {
+                    display: inline-flex;
+                    flex-wrap: wrap;
+                    align-items: center;
+                    gap: var(--spacing-8);
+                    min-width: 0;
+                }
+
+                .dropdown-option-suffix {
+                    display: inline-flex;
+                    flex-wrap: wrap;
+                    align-items: center;
+                    gap: var(--spacing-6);
                 }
 
                 .dropdown-option-prefix {
@@ -541,8 +556,9 @@
     @include mobile {
         max-height: var(--spacing-300);
 
-        // Better touch targets on mobile
+        // Better touch targets on mobile: 48px in all, padding included, not 48px of content
         .dropdown-options-list .dropdown-option {
+            box-sizing: border-box;
             min-height: var(--spacing-48);
         }
     }
