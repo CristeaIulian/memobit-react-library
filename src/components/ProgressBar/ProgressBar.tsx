@@ -24,6 +24,12 @@ export interface ProgressBarProps {
     labelPosition?: ProgressBarLabelPosition;
     orientation?: ProgressBarOrientation;
     /**
+     * The limit the value should stay under, on the same 0-100 scale as `value`. A value past it
+     * draws the excess hatched after a mark at the limit, and a value over 100 grows the track to
+     * fit, so 250% no longer looks the same as 100%. Horizontal bars only.
+     */
+    overflowFrom?: number;
+    /**
      * Marks the zone the value should land in, for a goal with a floor and a ceiling: tinted under
      * the fill, with its edges drawn over it. Horizontal bars only.
      */
@@ -43,6 +49,7 @@ export const ProgressBar = ({
     labelAlign = 'left',
     labelPosition = 'inside',
     orientation = 'horizontal',
+    overflowFrom,
     range,
     showPercentage = true,
     state = 'default',
@@ -75,9 +82,16 @@ export const ProgressBar = ({
     const isVertical = orientation === 'vertical';
     const trackStyle = isVertical && height ? ({ height } as CSSProperties) : undefined;
     const clampPercent = (percent: number): number => Math.min(100, Math.max(0, percent));
+    const overflowStart = overflowFrom !== undefined && !isVertical && value > overflowFrom ? clampPercent(overflowFrom) : null;
+    // Past 100 the track stands for the whole value, and everything on it shrinks to make room.
+    const trackSpan = overflowStart !== null ? Math.max(100, value) : 100;
+    const onTrack = (percent: number): number => (clampPercent(percent) / trackSpan) * 100;
     const rangeStyle: CSSProperties | null =
-        range && !isVertical ? { left: `${clampPercent(range.min)}%`, width: `${clampPercent(range.max) - clampPercent(range.min)}%` } : null;
-    const fillStyle = isVertical ? ({ height: `${clampedValue}%` } as CSSProperties) : ({ width: `${clampedValue}%` } as CSSProperties);
+        range && !isVertical ? { left: `${onTrack(range.min)}%`, width: `${onTrack(range.max) - onTrack(range.min)}%` } : null;
+    const fillPercent = overflowStart !== null ? onTrack(overflowStart) : clampedValue;
+    const fillStyle = isVertical ? ({ height: `${clampedValue}%` } as CSSProperties) : ({ width: `${fillPercent}%` } as CSSProperties);
+    const overflowStyle: CSSProperties | null =
+        overflowStart !== null ? { left: `${fillPercent}%`, width: `${((value - overflowStart) / trackSpan) * 100}%` } : null;
 
     return (
         <div
@@ -86,9 +100,13 @@ export const ProgressBar = ({
             }  ${thin ? 'progress-bar-thin' : ''}`}
         >
             {(labelPosition === 'above' || labelPosition === 'before') && displayText && <div className={labelClassNames}>{displayText}</div>}
-            <div className={`progress-bar__track${rangeStyle ? ' progress-bar__track--ranged' : ''}`} style={trackStyle}>
+            <div
+                className={`progress-bar__track${rangeStyle ? ' progress-bar__track--ranged' : ''}${overflowStyle ? ' progress-bar__track--overflowing' : ''}`}
+                style={trackStyle}
+            >
                 {rangeStyle && <div className="progress-bar__range" style={rangeStyle} />}
                 <div className={`${fillClassNames} ${labelPosition === 'after' ? 'progress-bar__label-after' : ''} `} style={fillStyle} />
+                {overflowStyle && <div className="progress-bar__overflow" style={overflowStyle} />}
                 {rangeStyle && <div className="progress-bar__range-edges" style={rangeStyle} />}
                 {showInsideLabel && <span className={`progress-bar__inline-label progress-bar__inline-label-${labelAlign}`}>{displayText}</span>}
             </div>

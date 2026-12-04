@@ -214,6 +214,28 @@
         pointer-events: none;
     }
 
+    // The part of the value past `overflowFrom`: hatched, after a mark at the limit. The fill
+    // before it is squared off at the limit so the mark reads as one edge.
+    &__overflow {
+        position: absolute;
+        top: 0;
+        bottom: 0;
+        background-color: var(--progress-danger-bar-fill-color);
+        background-image: repeating-linear-gradient(
+            -45deg,
+            var(--progress-danger-bar-border-color) 0 var(--spacing-2),
+            transparent var(--spacing-2) var(--spacing-4)
+        );
+        border-left: var(--spacing-2) solid var(--body-title-color);
+        border-radius: 0 var(--spacing-4) var(--spacing-4) 0;
+        pointer-events: none;
+    }
+
+    &__track--overflowing .progress-fill {
+        border-top-right-radius: 0;
+        border-bottom-right-radius: 0;
+    }
+
     &.progress-bar-thin {
         .progress-bar__track {
             height: var(--spacing-6);
@@ -221,6 +243,14 @@
 
             .progress-fill {
                 border-radius: var(--spacing-24);
+            }
+
+            .progress-bar__overflow {
+                border-radius: 0 var(--spacing-24) var(--spacing-24) 0;
+            }
+
+            &.progress-bar__track--overflowing .progress-fill {
+                border-radius: var(--spacing-24) 0 0 var(--spacing-24);
             }
         }
     }
