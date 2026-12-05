@@ -53,6 +53,9 @@ export interface DropdownProps {
     /** Number of selected option labels to spell out before collapsing the rest into
      *  "(+N others)", when `multiple` is true. Defaults to 1, e.g. "France (+2 others)". */
     maxVisibleSelectedLabels?: number;
+    /** With search on, the list stays shut until this many characters are typed: for long lists where
+     *  scrolling the whole of it is no use. 0 (the default) shows the list from the first tap. */
+    minSearchLength?: number;
     /** When `showChips` is true, lets the chip row wrap onto multiple lines
      *  (container grows) instead of staying on a single scrollable line. */
     multilineChips?: boolean;
@@ -90,6 +93,7 @@ export const Dropdown: React.FC<DropdownProps> = ({
     id,
     label,
     maxVisibleSelectedLabels = 1,
+    minSearchLength = 0,
     multilineChips = false,
     multiple = false,
     name,
@@ -156,11 +160,15 @@ export const Dropdown: React.FC<DropdownProps> = ({
         // Reads the selection through a ref so re-checking a box mid-session doesn't reshuffle the list.
     }, [isOpen, sortSelectedFirst, multiple, options]);
 
+    const isBelowMinSearch = searchable && filterText.trim().length < minSearchLength;
+
     // Filter options when filterText changes
     useEffect(() => {
         const baseOptions = sortedBaseOptionsRef.current ?? options;
 
-        if (!searchable || !filterText) {
+        if (isBelowMinSearch) {
+            setFilteredOptions([]);
+        } else if (!searchable || !filterText) {
             setFilteredOptions(baseOptions);
         } else {
             const needle = foldDiacritics(filterText);
@@ -170,7 +178,7 @@ export const Dropdown: React.FC<DropdownProps> = ({
 
         // Reset focused index when options change
         setFocusedIndex(-1);
-    }, [filterText, options, searchable, isOpen]);
+    }, [filterText, options, searchable, isOpen, isBelowMinSearch]);
 
     // Tracks the value seen on the previous run of the controlled-value
     // effect below. Lets us tell apart "value actually changed" (parent
@@ -760,7 +768,8 @@ export const Dropdown: React.FC<DropdownProps> = ({
     };
 
     const renderDropdownMenu = () => {
-        if (!isOpen || disabled) return null;
+        // Under the minimum search there is nothing to offer yet, not even a "no options" line.
+        if (!isOpen || disabled || isBelowMinSearch) return null;
 
         const menuContent = (
             <div
