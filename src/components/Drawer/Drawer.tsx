@@ -7,6 +7,8 @@ import { Button, type ButtonProps, type ExternalButtonConfig } from '../Button';
 import { Icon, IconName } from '../Icon';
 import { Tooltip } from '../Tooltip';
 
+import { useSheetDrag } from './useSheetDrag';
+
 import './Drawer.scss';
 
 export type DrawerPosition = 'left' | 'right' | 'bottom';
@@ -93,6 +95,10 @@ export const Drawer: React.FC<DrawerProps> = ({
     useBodyScrollLock(isOpen && lockScroll);
 
     const [stackIndex, setStackIndex] = useState(0);
+    // A bottom sheet closes the way a phone's do: pulled down by its top.
+    const isSheet = position === 'bottom';
+    const sheetDrag = useSheetDrag(isSheet, onClose);
+    const dragHandle = isSheet ? sheetDrag.handleProps : {};
 
     useEffect(() => {
         if (!isOpen) {
@@ -144,15 +150,16 @@ export const Drawer: React.FC<DrawerProps> = ({
         '--drawer-border-radius': formatCssValue(borderRadius),
         '--drawer-shadow': shadow,
         zIndex: overlayZIndex + 1,
+        ...sheetDrag.sheetStyle,
     } as React.CSSProperties;
     const hasFooter = footer || primary || secondary;
 
     return (
         <>
-            {showOverlay && <div className="drawer-overlay" onClick={onClose} style={{ zIndex: overlayZIndex }} />}
-            <div className={`drawer drawer--${position} ${className}`} style={drawerStyle}>
-                {position === 'bottom' && <span className="drawer__grab" />}
-                <div className="drawer__header">
+            {showOverlay && <div className="drawer-overlay" onClick={onClose} style={{ zIndex: overlayZIndex, ...sheetDrag.overlayStyle }} />}
+            <div ref={sheetDrag.sheetRef} className={`drawer drawer--${position} ${className}`} style={drawerStyle}>
+                {isSheet && <span className="drawer__grab" {...dragHandle} />}
+                <div className="drawer__header" {...dragHandle}>
                     {onBack && (
                         <Tooltip title={backLabel ?? t.back} position="bottom">
                             <Button className="drawer__back" onClick={onBack} size="small" variant="ghost" icon="arrow-left" />

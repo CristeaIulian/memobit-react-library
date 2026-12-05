@@ -12,6 +12,8 @@
     z-index: 1000;
     backdrop-filter: var(--drawer-overlay-backdrop-filter);
     animation: fadeIn 0.3s ease;
+    // Fades with a sheet being dragged away.
+    transition: opacity var(--transition-fast);
     -webkit-backdrop-filter: var(--drawer-overlay-backdrop-filter);
 }
 
@@ -68,6 +70,16 @@
         border-bottom: 0;
         border-radius: calc(var(--radius) * 2) calc(var(--radius) * 2) 0 0;
         animation-name: drawerSlideUp;
+        // Springs back, or slides out, from where a drag let go of it.
+        transition: transform var(--transition-fast);
+
+        // A drag down from the top closes the sheet; the browser must not scroll or refresh instead.
+        .drawer__grab,
+        .drawer__header {
+            touch-action: none;
+            cursor: grab;
+            user-select: none;
+        }
 
         .drawer__header,
         .drawer__footer {
