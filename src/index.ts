@@ -11,8 +11,10 @@ export { Blockquote, type BlockquoteAppearance, type BlockquoteProps, type Block
 export {
     ADULT_RANGES,
     BMI,
+    type BMIBand,
     type BMIRange,
     calculateBMI,
+    getBandColor,
     getIndicatorColor,
     getIndicatorPosition,
     getPediatricRanges,

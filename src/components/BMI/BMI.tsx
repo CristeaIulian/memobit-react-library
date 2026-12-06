@@ -38,7 +38,7 @@ export const BMI: React.FC<BMIProps> = ({ weight, height, age, sex, isSimplified
 
             <div className="horizontal-bar">
                 {ranges.map((range, index) => (
-                    <div key={index} className="bar-segment" style={{ backgroundColor: range.color, width: `${range.percentage}%` }}>
+                    <div key={index} className={`bar-segment bar-segment--${range.band}`} style={{ width: `${range.percentage}%` }}>
                         <div className="range-text">{getRangeLabel(range, index, ranges.length)}</div>
                     </div>
                 ))}
