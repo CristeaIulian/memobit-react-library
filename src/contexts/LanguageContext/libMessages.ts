@@ -361,21 +361,22 @@ const ro: typeof en = {
     suggestionsNoResults: 'Niciun rezultat',
     suggestionsShowMore: isShowingAll => (isShowingAll ? 'Arată mai puține' : 'Arată mai multe'),
 
-    // BMI: the band names under the bar, in full and on the simplified bar
+    // BMI: the band names under the bar. The soft hyphens let the long ones break on a narrow bar
+    // instead of running into the next band.
     bmiLabels: {
-        underweight: 'Subponderal',
-        normal: 'Normoponderal',
-        healthy: 'Normoponderal',
-        overweight: 'Supraponderal',
+        underweight: 'Sub\u00ADponderal',
+        normal: 'Normo\u00ADponderal',
+        healthy: 'Normo\u00ADponderal',
+        overweight: 'Supra\u00ADponderal',
         obese: 'Obezitate',
         severe: 'Obezitate severă',
         morbid: 'Obezitate morbidă',
     },
     bmiShortLabels: {
-        underweight: 'Subponderal',
+        underweight: 'Sub\u00ADponderal',
         normal: 'Normal',
         healthy: 'Normal',
-        overweight: 'Supraponderal',
+        overweight: 'Supra\u00ADponderal',
         obese: 'Obezitate',
         severe: 'Severă',
         morbid: 'Morbidă',
