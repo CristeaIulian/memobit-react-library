@@ -5,6 +5,7 @@ import { useBreakpoint } from '../../hooks/useBreakpoint';
 import { useMessages } from '../../hooks/useLanguage';
 import { Button } from '../Button';
 import { Drawer } from '../Drawer';
+import { Icon } from '../Icon';
 import { InputSearch } from '../InputSearch';
 
 import { NavRail, NavToggle, SideNav } from './AppNav';
@@ -17,6 +18,7 @@ import { getHeadingText, getResultLabel, hasViewExtras } from './shellText';
 import { useAppFrame } from './useAppFrame';
 import { useCollapsedNav } from './useCollapsedNav';
 import { useConfirmedActions } from './useConfirmedActions';
+import { useIsOutOfView } from './useIsOutOfView';
 import { useRememberedScroll } from './useRememberedScroll';
 import { WorkbenchPhone } from './WorkbenchPhone';
 
@@ -26,7 +28,8 @@ import { WorkbenchPhone } from './WorkbenchPhone';
  * to page: the sections sit right under the app, the toolbar keeps one height, and the app's status and menu end
  * it, with the page's actions joining to their left. Tablets move the sections to an icon rail and the filters
  * into a drawer; phones get a top bar, a filter sheet, a tab bar and a floating action. On desktop the side column
- * can be shrunk to the tablet's rail (sections as icons, filters in the drawer), and the choice is remembered.
+ * can be shrunk to the tablet's rail (sections as icons, filters in the drawer), and the choice is remembered. On
+ * a long page, the main action floats in the corner once the toolbar holding it has scrolled out of view.
  */
 export const WorkbenchShell: FC<PageShellProps> = props => {
     const { isMobile, isTablet } = useBreakpoint();
@@ -36,6 +39,8 @@ export const WorkbenchShell: FC<PageShellProps> = props => {
     const { primaryAction, actions, dialog } = useConfirmedActions(props.primaryAction, props.actions ?? []);
     const sideScroll = useRememberedScroll<HTMLElement>(`side:${frame?.app.name ?? ''}`);
     const collapsedNav = useCollapsedNav(frame?.app.name);
+    // Once the toolbar has scrolled away, its main action follows as the phone's floating button.
+    const [toolbarRef, isToolbarOutOfView] = useIsOutOfView<HTMLElement>();
 
     if (isMobile) return <WorkbenchPhone {...props} />;
 
@@ -73,7 +78,16 @@ export const WorkbenchShell: FC<PageShellProps> = props => {
     const badge = activeCount > 0 && <span className="page-shell__badge">{activeCount}</span>;
 
     return (
-        <div className={['page-shell', 'page-shell--workbench', isTablet ? 'page-shell--tablet' : 'page-shell--desktop'].join(' ')}>
+        <div
+            className={[
+                'page-shell',
+                'page-shell--workbench',
+                isTablet ? 'page-shell--tablet' : 'page-shell--desktop',
+                primaryAction?.variant ? `page-shell--fab-${primaryAction.variant}` : '',
+            ]
+                .filter(Boolean)
+                .join(' ')}
+        >
             {!isRail && (
                 <aside className="page-shell__side" ref={sideScroll.ref} onScroll={sideScroll.onScroll}>
                     <div className="page-shell__side-top">
@@ -105,7 +119,7 @@ export const WorkbenchShell: FC<PageShellProps> = props => {
             {isNavCollapsed && <NavRail app={frame?.app} nav={nav.length > 1 ? nav : []} onExpand={collapsedNav.toggle} />}
 
             <div className="page-shell__main">
-                <header className="page-shell__toolbar">
+                <header className="page-shell__toolbar" ref={toolbarRef}>
                     {isTablet && frame && nav.length <= 1 && <AppMark app={frame.app} logoOnly />}
                     <div className="page-shell__titles">
                         <h1 className="page-shell__title">{title}</h1>
@@ -159,6 +173,12 @@ export const WorkbenchShell: FC<PageShellProps> = props => {
             </div>
 
             {!isTablet && aside && <aside className="page-shell__aside page-shell__aside--docked">{aside}</aside>}
+
+            {primaryAction && isToolbarOutOfView && (
+                <button type="button" className="page-shell__fab" disabled={primaryAction.disabled} onClick={primaryAction.onClick}>
+                    <Icon name={primaryAction.icon ?? 'plus'} size="lg" />
+                </button>
+            )}
 
             {isRail && hasDrawer && (
                 <Drawer
