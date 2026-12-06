@@ -53,6 +53,12 @@
             stroke 0.2s ease;
     }
 
+    // A cut across the stroke in the surface's colour, so the ring reads as parts.
+    &__mark {
+        stroke: var(--progress-ring-mark-color, var(--card-background-color));
+        stroke-width: var(--spacing-2);
+    }
+
     &__content {
         position: absolute;
         inset: var(--spacing-8);

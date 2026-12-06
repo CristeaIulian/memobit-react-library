@@ -29,6 +29,14 @@ export const ProgressRingPage: React.FC = () => {
                 </div>
 
                 <div className="showcase-group">
+                    <h3>Marks</h3>
+                    <div className="component-group" style={{ alignItems: 'center' }}>
+                        <ProgressRing value={45} size="large" thickness={12} marks={[34, 68]} label="Three meals" state="success" />
+                        <ProgressRing value={60} size="medium" marks={[25, 50, 75]} label="Quarters" state="info" />
+                    </div>
+                </div>
+
+                <div className="showcase-group">
                     <h3>Sizes</h3>
                     <div className="component-group" style={{ alignItems: 'center' }}>
                         <ProgressRing value={68} size="small" label="Small" state="info" />

@@ -12,6 +12,8 @@ export interface ProgressRingProps {
     className?: string;
     label?: React.ReactNode;
     labelPosition?: 'inside' | 'below';
+    /** Points along the ring, in percent (0–100), drawn as short cuts across the stroke: a budget's parts, say. */
+    marks?: number[];
     rounded?: boolean;
     showPercentage?: boolean;
     size?: ProgressRingSize;
@@ -33,6 +35,7 @@ export const ProgressRing: React.FC<ProgressRingProps> = ({
     className = '',
     label,
     labelPosition = 'below',
+    marks = [],
     rounded = true,
     showPercentage = true,
     size = 'medium',
@@ -46,6 +49,24 @@ export const ProgressRing: React.FC<ProgressRingProps> = ({
     const radius = Math.max((sizeValue - strokeWidth) / 2, 1);
     const circumference = 2 * Math.PI * radius;
     const strokeOffset = circumference - (clampedValue / 100) * circumference;
+    const center = sizeValue / 2;
+
+    // The svg turns a quarter back, so angle 0 is the top and the marks run clockwise like the value.
+    const markLines = marks
+        .filter(mark => Number.isFinite(mark) && mark > 0 && mark < 100)
+        .map(mark => {
+            const angle = (mark / 100) * 2 * Math.PI;
+            const inner = radius - strokeWidth / 2 - 1;
+            const outer = radius + strokeWidth / 2 + 1;
+
+            return {
+                mark,
+                x1: center + inner * Math.cos(angle),
+                y1: center + inner * Math.sin(angle),
+                x2: center + outer * Math.cos(angle),
+                y2: center + outer * Math.sin(angle),
+            };
+        });
 
     const percentage = useMemo(() => `${format2Digits(clampedValue)}%`, [clampedValue]);
     const centerContent = children || (showPercentage ? percentage : labelPosition === 'inside' ? label : null);
@@ -73,6 +94,9 @@ export const ProgressRing: React.FC<ProgressRingProps> = ({
                         strokeLinecap={rounded ? 'round' : 'butt'}
                         strokeWidth={strokeWidth}
                     />
+                    {markLines.map(line => (
+                        <line key={line.mark} className="progress-ring__mark" x1={line.x1} y1={line.y1} x2={line.x2} y2={line.y2} />
+                    ))}
                 </svg>
                 {centerContent && (
                     <div className="progress-ring__content">
