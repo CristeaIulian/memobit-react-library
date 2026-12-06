@@ -171,6 +171,26 @@ const en = {
     suggestionsValue: 'Value',
     suggestionsNoResults: 'No results found',
     suggestionsShowMore: (isShowingAll: boolean): string => (isShowingAll ? 'Show less' : 'Show more'),
+
+    // BMI: the band names under the bar, in full and on the simplified bar
+    bmiLabels: {
+        underweight: 'Underweight',
+        normal: 'Normal',
+        healthy: 'Healthy',
+        overweight: 'Overweight',
+        obese: 'Obese',
+        severe: 'Severely Obese',
+        morbid: 'Morbidly Obese',
+    },
+    bmiShortLabels: {
+        underweight: 'Underweight',
+        normal: 'Normal',
+        healthy: 'Healthy',
+        overweight: 'Overweight',
+        obese: 'Obese',
+        severe: 'Severe',
+        morbid: 'Morbid',
+    },
 };
 
 const ro: typeof en = {
@@ -340,6 +360,26 @@ const ro: typeof en = {
     suggestionsValue: 'Valoare',
     suggestionsNoResults: 'Niciun rezultat',
     suggestionsShowMore: isShowingAll => (isShowingAll ? 'Arată mai puține' : 'Arată mai multe'),
+
+    // BMI: the band names under the bar, in full and on the simplified bar
+    bmiLabels: {
+        underweight: 'Subponderal',
+        normal: 'Normoponderal',
+        healthy: 'Normoponderal',
+        overweight: 'Supraponderal',
+        obese: 'Obezitate',
+        severe: 'Obezitate severă',
+        morbid: 'Obezitate morbidă',
+    },
+    bmiShortLabels: {
+        underweight: 'Subponderal',
+        normal: 'Normal',
+        healthy: 'Normal',
+        overweight: 'Supraponderal',
+        obese: 'Obezitate',
+        severe: 'Severă',
+        morbid: 'Morbidă',
+    },
 };
 
 export type LibMessages = typeof en;

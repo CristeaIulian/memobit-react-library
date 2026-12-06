@@ -1,5 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 
+import { libMessages } from '../../contexts/LanguageContext/libMessages';
+import { useMessages } from '../../hooks/useLanguage';
 import { Tooltip } from '../Tooltip';
 
 import { ADULT_RANGES, calculateBMI, getIndicatorColor, getIndicatorPosition, getPediatricRanges, getRangeLabel, PEDIATRIC_THRESHOLDS } from './bmiUtils';
@@ -56,6 +58,8 @@ interface BMIProps {
 }
 
 export const BMI: React.FC<BMIProps> = ({ weight, height, age, sex, isSimplified = false, showLabels = true, showIndicator = true, markers = [] }) => {
+    const t = useMessages(libMessages);
+    const bandLabels = isSimplified ? t.bmiShortLabels : t.bmiLabels;
     const bmi = calculateBMI(weight, height);
 
     const isPediatric = age !== undefined && sex !== undefined && age >= 2 && age <= 17;
@@ -123,7 +127,7 @@ export const BMI: React.FC<BMIProps> = ({ weight, height, age, sex, isSimplified
                 <div className="labels-row">
                     {ranges.map((range, index) => (
                         <div key={index} className="label-segment" style={{ width: `${range.percentage}%` }}>
-                            <div className="label-text">{isSimplified ? range.shortLabel || range.label : range.label}</div>
+                            <div className="label-text">{bandLabels[range.labelKey]}</div>
                         </div>
                     ))}
                 </div>

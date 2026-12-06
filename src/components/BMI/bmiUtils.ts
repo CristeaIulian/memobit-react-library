@@ -1,12 +1,14 @@
 /** A BMI band; each has its colour in the `--bmi-<band>-color` custom property, which an app can override. */
 export type BMIBand = 'underweight' | 'normal' | 'overweight' | 'obese' | 'severe' | 'morbid';
 
+/** A band's name under the bar, looked up in the library's messages in the current language. */
+export type BMILabelKey = 'underweight' | 'normal' | 'healthy' | 'overweight' | 'obese' | 'severe' | 'morbid';
+
 export interface BMIRange {
     min: number;
     max: number;
     band: BMIBand;
-    label: string;
-    shortLabel?: string;
+    labelKey: BMILabelKey;
     percentage: number;
 }
 
@@ -53,22 +55,22 @@ export const PEDIATRIC_THRESHOLDS: Record<'male' | 'female', Record<number, [num
 };
 
 export const ADULT_RANGES: BMIRange[] = [
-    { min: 0, max: 18.5, band: 'underweight', label: 'Underweight', percentage: 16.7 },
-    { min: 18.5, max: 24.9, band: 'normal', label: 'Normal', percentage: 16.7 },
-    { min: 25, max: 29.9, band: 'overweight', label: 'Overweight', percentage: 16.7 },
-    { min: 30, max: 34.9, band: 'obese', label: 'Obese', percentage: 16.7 },
-    { min: 35, max: 39.9, band: 'severe', label: 'Severely Obese', shortLabel: 'Severe', percentage: 16.7 },
-    { min: 40, max: 50, band: 'morbid', label: 'Morbidly Obese', shortLabel: 'Morbid', percentage: 16.6 },
+    { min: 0, max: 18.5, band: 'underweight', labelKey: 'underweight', percentage: 16.7 },
+    { min: 18.5, max: 24.9, band: 'normal', labelKey: 'normal', percentage: 16.7 },
+    { min: 25, max: 29.9, band: 'overweight', labelKey: 'overweight', percentage: 16.7 },
+    { min: 30, max: 34.9, band: 'obese', labelKey: 'obese', percentage: 16.7 },
+    { min: 35, max: 39.9, band: 'severe', labelKey: 'severe', percentage: 16.7 },
+    { min: 40, max: 50, band: 'morbid', labelKey: 'morbid', percentage: 16.6 },
 ];
 
 export const getPediatricRanges = (p5: number, p85: number, p95: number): BMIRange[] => {
     const p95Max = p95 + 8;
     return [
-        { min: p5 - 5, max: p5, band: 'underweight', label: 'Underweight', percentage: 20 },
-        { min: p5, max: p85, band: 'normal', label: 'Healthy', percentage: 40 },
-        { min: p85, max: p95, band: 'overweight', label: 'Overweight', percentage: 20 },
+        { min: p5 - 5, max: p5, band: 'underweight', labelKey: 'underweight', percentage: 20 },
+        { min: p5, max: p85, band: 'normal', labelKey: 'healthy', percentage: 40 },
+        { min: p85, max: p95, band: 'overweight', labelKey: 'overweight', percentage: 20 },
         // The top of four bands: drawn in the severe colour, as before bands had names.
-        { min: p95, max: p95Max, band: 'severe', label: 'Obese', percentage: 20 },
+        { min: p95, max: p95Max, band: 'severe', labelKey: 'obese', percentage: 20 },
     ];
 };
 
