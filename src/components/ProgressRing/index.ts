@@ -1,1 +1,1 @@
-export { ProgressRing, type ProgressRingProps, type ProgressRingSize, type ProgressRingState } from './ProgressRing';
+export { ProgressRing, type ProgressRingProps, type ProgressRingSegment, type ProgressRingSize, type ProgressRingState } from './ProgressRing';

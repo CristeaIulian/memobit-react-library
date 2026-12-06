@@ -37,6 +37,37 @@ export const ProgressRingPage: React.FC = () => {
                 </div>
 
                 <div className="showcase-group">
+                    <h3>Segments</h3>
+                    <div className="component-group" style={{ alignItems: 'center' }}>
+                        <ProgressRing
+                            value={83}
+                            size="large"
+                            thickness={12}
+                            state="success"
+                            label="Meals, lunch over"
+                            segments={[
+                                { key: 'breakfast', max: 540, value: 420 },
+                                { key: 'lunch', max: 720, value: 900 },
+                                { key: 'dinner', max: 540, value: 180 },
+                            ]}
+                        />
+                        <ProgressRing
+                            value={100}
+                            size="large"
+                            thickness={12}
+                            state="success"
+                            label="With an extra, no share"
+                            segments={[
+                                { key: 'breakfast', max: 540, value: 540 },
+                                { key: 'lunch', max: 720, value: 700 },
+                                { key: 'dinner', max: 540, value: 500 },
+                                { key: 'snack', max: 0, value: 150 },
+                            ]}
+                        />
+                    </div>
+                </div>
+
+                <div className="showcase-group">
                     <h3>Sizes</h3>
                     <div className="component-group" style={{ alignItems: 'center' }}>
                         <ProgressRing value={68} size="small" label="Small" state="info" />

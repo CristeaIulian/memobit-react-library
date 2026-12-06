@@ -51,6 +51,11 @@
         transition:
             stroke-dashoffset 0.3s ease,
             stroke 0.2s ease;
+
+        // A segment's share past its own max.
+        &--over {
+            stroke: var(--progress-danger-bar-fill-color);
+        }
     }
 
     // A cut across the stroke in the surface's colour, so the ring reads as parts.

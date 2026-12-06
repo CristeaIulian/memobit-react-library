@@ -7,6 +7,17 @@ import './ProgressRing.scss';
 export type ProgressRingState = 'default' | 'danger' | 'success' | 'warning' | 'info';
 export type ProgressRingSize = 'small' | 'medium' | 'large' | number;
 
+/**
+ * One part of a segmented ring: `max` is its share, which sets its length against the other parts,
+ * and `value` how much of it is used. Past `max` the part stays full and the share beyond it is red.
+ * A part with no `max` takes `value` as its length and is all red: something with no room at all.
+ */
+export interface ProgressRingSegment {
+    key: string;
+    max: number;
+    value: number;
+}
+
 export interface ProgressRingProps {
     children?: React.ReactNode;
     className?: string;
@@ -15,6 +26,8 @@ export interface ProgressRingProps {
     /** Points along the ring, in percent (0–100), drawn as short cuts across the stroke: a budget's parts, say. */
     marks?: number[];
     rounded?: boolean;
+    /** Draws the ring as parts with a gap between them, each filled on its own; `value` is then only the centre's percentage. */
+    segments?: ProgressRingSegment[];
     showPercentage?: boolean;
     size?: ProgressRingSize;
     state?: ProgressRingState;
@@ -37,6 +50,7 @@ export const ProgressRing: React.FC<ProgressRingProps> = ({
     labelPosition = 'below',
     marks = [],
     rounded = true,
+    segments = [],
     showPercentage = true,
     size = 'medium',
     state = 'default',
@@ -68,6 +82,33 @@ export const ProgressRing: React.FC<ProgressRingProps> = ({
             };
         });
 
+    // Each part is an arc of the circle: a dash that starts where the previous part ended, less half a gap on
+    // each side. Square ends, so the gaps stay as wide as drawn.
+    const segmentLength = (segment: ProgressRingSegment): number => Math.max(segment.max > 0 ? segment.max : segment.value, 0);
+    const segmentTotal = segments.reduce((sum, segment) => sum + segmentLength(segment), 0);
+    const gap = segments.length > 1 ? Math.max(strokeWidth / 3, 2) : 0;
+    const segmentArcs = segmentTotal
+        ? segments.reduce<{ key: string; start: number; length: number; fill: number; over: number }[]>((arcs, segment) => {
+              const span = (segmentLength(segment) / segmentTotal) * circumference;
+              const previous = arcs[arcs.length - 1];
+              const spanStart = previous ? previous.start + previous.length + gap / 2 : 0;
+              const length = Math.max(span - gap, 0);
+              const value = Math.max(segment.value, 0);
+              const fill = segment.max <= 0 ? 0 : value > segment.max ? (segment.max / value) * length : (value / segment.max) * length;
+              const over = segment.max <= 0 ? (value > 0 ? length : 0) : value > segment.max ? length - fill : 0;
+
+              return [...arcs, { key: segment.key, start: spanStart + (length ? gap / 2 : 0), length, fill, over }];
+          }, [])
+        : [];
+    const arcProps = (start: number, length: number) => ({
+        cx: center,
+        cy: center,
+        r: radius,
+        strokeDasharray: `${length} ${circumference}`,
+        strokeDashoffset: -start,
+        strokeWidth,
+    });
+
     const percentage = useMemo(() => `${format2Digits(clampedValue)}%`, [clampedValue]);
     const centerContent = children || (showPercentage ? percentage : labelPosition === 'inside' ? label : null);
     const showInsideLabel = labelPosition === 'inside' && label && showPercentage && !children;
@@ -83,17 +124,31 @@ export const ProgressRing: React.FC<ProgressRingProps> = ({
         >
             <div className="progress-ring__frame">
                 <svg className="progress-ring__svg" viewBox={`0 0 ${sizeValue} ${sizeValue}`}>
-                    <circle className="progress-ring__track" cx={sizeValue / 2} cy={sizeValue / 2} r={radius} strokeWidth={strokeWidth} />
-                    <circle
-                        className="progress-ring__value"
-                        cx={sizeValue / 2}
-                        cy={sizeValue / 2}
-                        r={radius}
-                        strokeDasharray={circumference}
-                        strokeDashoffset={strokeOffset}
-                        strokeLinecap={rounded ? 'round' : 'butt'}
-                        strokeWidth={strokeWidth}
-                    />
+                    {segmentArcs.length > 0 ? (
+                        segmentArcs.map(arc => (
+                            <g key={arc.key}>
+                                <circle className="progress-ring__track" {...arcProps(arc.start, arc.length)} />
+                                {arc.fill > 0 && <circle className="progress-ring__value" {...arcProps(arc.start, arc.fill)} />}
+                                {arc.over > 0 && (
+                                    <circle className="progress-ring__value progress-ring__value--over" {...arcProps(arc.start + arc.fill, arc.over)} />
+                                )}
+                            </g>
+                        ))
+                    ) : (
+                        <>
+                            <circle className="progress-ring__track" cx={center} cy={center} r={radius} strokeWidth={strokeWidth} />
+                            <circle
+                                className="progress-ring__value"
+                                cx={center}
+                                cy={center}
+                                r={radius}
+                                strokeDasharray={circumference}
+                                strokeDashoffset={strokeOffset}
+                                strokeLinecap={rounded ? 'round' : 'butt'}
+                                strokeWidth={strokeWidth}
+                            />
+                        </>
+                    )}
                     {markLines.map(line => (
                         <line key={line.mark} className="progress-ring__mark" x1={line.x1} y1={line.y1} x2={line.x2} y2={line.y2} />
                     ))}

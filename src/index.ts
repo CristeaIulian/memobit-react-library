@@ -231,7 +231,7 @@ export {
     type ProgressBarRange,
     type ProgressBarState,
 } from './components/ProgressBar';
-export { ProgressRing, type ProgressRingProps, type ProgressRingSize, type ProgressRingState } from './components/ProgressRing';
+export { ProgressRing, type ProgressRingProps, type ProgressRingSegment, type ProgressRingSize, type ProgressRingState } from './components/ProgressRing';
 export { QuantitySelector, type QuantitySelectorProps } from './components/QuantitySelector';
 export { QuickAdd } from './components/QuickAdd';
 export { QuickNumberUpdate } from './components/QuickNumberUpdate';
