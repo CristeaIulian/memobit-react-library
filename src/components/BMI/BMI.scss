@@ -91,13 +91,14 @@ $bmi-bands: underweight, normal, overweight, obese, severe, morbid;
     border-bottom-right-radius: var(--spacing-8);
 }
 
-// The markers sit over the bar, outside its clipped corners, centred on their BMI.
+// The markers sit over the bar, outside its clipped corners, centred on their BMI. On the full
+// bar they ride its bottom edge so the range written on it stays readable.
 .bmi-marker {
     position: absolute;
-    top: 50%;
+    bottom: 0;
     z-index: 1;
     border-radius: var(--radius-full);
-    transform: translate(-50%, -50%);
+    transform: translate(-50%, 50%);
     cursor: default;
 
     &--start {
@@ -171,6 +172,10 @@ $bmi-bands: underweight, normal, overweight, obese, severe, morbid;
                 display: none;
             }
         }
+        .bmi-marker {
+            bottom: 50%;
+        }
+
         .horizontal-bar {
             height: var(--spacing-8);
             border-width: var(--spacing-1);
