@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 
 import { Tooltip } from '../Tooltip';
 
@@ -16,6 +16,33 @@ export interface BMIMarker {
     label: string;
     weight: number;
 }
+
+/** Below this many pixels apart two markers would cover each other, so they are pushed apart. */
+const MARKER_MIN_GAP_PX = 20;
+
+type MarkerNudge = 'left' | 'right' | null;
+
+/**
+ * Which way each marker is pushed so close ones stay visible side by side: of two markers nearer
+ * than MARKER_MIN_GAP_PX, the one further left (or the start, at the same spot) goes left and the
+ * other right. The tooltips keep the exact values.
+ */
+const getMarkerNudges = (markers: BMIMarker[], positions: number[], trackWidth: number): MarkerNudge[] => {
+    const nudges: MarkerNudge[] = markers.map(() => null);
+    const order = markers.map((_marker, index) => index).sort((a, b) => positions[a] - positions[b] || (markers[a].kind === 'start' ? -1 : 1));
+
+    for (let i = 1; i < order.length; i++) {
+        const left = order[i - 1];
+        const right = order[i];
+
+        if (((positions[right] - positions[left]) / 100) * trackWidth < MARKER_MIN_GAP_PX) {
+            nudges[left] = nudges[left] ?? 'left';
+            nudges[right] = 'right';
+        }
+    }
+
+    return nudges;
+};
 
 interface BMIProps {
     weight: number;
@@ -37,6 +64,26 @@ export const BMI: React.FC<BMIProps> = ({ weight, height, age, sex, isSimplified
     const indicatorPosition = getIndicatorPosition(bmi, ranges);
     const indicatorColor = getIndicatorColor(bmi, ranges);
 
+    const trackRef = useRef<HTMLDivElement | null>(null);
+    const [trackWidth, setTrackWidth] = useState(0);
+
+    useEffect(() => {
+        const track = trackRef.current;
+
+        if (!track || markers.length < 2) {
+            return;
+        }
+
+        const observer = new ResizeObserver(([entry]) => setTrackWidth(entry.contentRect.width));
+        observer.observe(track);
+
+        return () => observer.disconnect();
+    }, [markers.length]);
+
+    const markerBMIs = markers.map(marker => calculateBMI(marker.weight, height));
+    const markerPositions = markerBMIs.map(markerBMI => getIndicatorPosition(markerBMI, ranges));
+    const markerNudges = getMarkerNudges(markers, markerPositions, trackWidth);
+
     return (
         <div className={`horizontal-bar-container ${isSimplified ? 'horizontal-bar-container--is-simplified' : ''}`}>
             {showIndicator && (
@@ -50,7 +97,7 @@ export const BMI: React.FC<BMIProps> = ({ weight, height, age, sex, isSimplified
                 </div>
             )}
 
-            <div className="horizontal-bar-track">
+            <div ref={trackRef} className="horizontal-bar-track">
                 <div className="horizontal-bar">
                     {ranges.map((range, index) => (
                         <div key={index} className={`bar-segment bar-segment--${range.band}`} style={{ width: `${range.percentage}%` }}>
@@ -58,12 +105,15 @@ export const BMI: React.FC<BMIProps> = ({ weight, height, age, sex, isSimplified
                         </div>
                     ))}
                 </div>
-                {markers.map(marker => {
-                    const markerBMI = calculateBMI(marker.weight, height);
+                {markers.map((marker, index) => {
+                    const nudge = markerNudges[index];
 
                     return (
-                        <Tooltip key={marker.key} title={`${marker.label} ${Math.round(markerBMI * 10) / 10}`}>
-                            <span className={`bmi-marker bmi-marker--${marker.kind}`} style={{ left: `${getIndicatorPosition(markerBMI, ranges)}%` }} />
+                        <Tooltip key={marker.key} title={`${marker.label} ${Math.round(markerBMIs[index] * 10) / 10}`}>
+                            <span
+                                className={`bmi-marker bmi-marker--${marker.kind}${nudge ? ` bmi-marker--nudge-${nudge}` : ''}`}
+                                style={{ left: `${markerPositions[index]}%` }}
+                            />
                         </Tooltip>
                     );
                 })}

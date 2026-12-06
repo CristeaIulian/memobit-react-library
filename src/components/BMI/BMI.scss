@@ -114,6 +114,15 @@ $bmi-bands: underweight, normal, overweight, obese, severe, morbid;
         border: var(--spacing-2) solid var(--body-color-accent);
         background-color: var(--card-background-color);
     }
+
+    // Two markers too close to tell apart: each moves half the gap away from the other.
+    &--nudge-left {
+        margin-left: calc(-1 * var(--spacing-8));
+    }
+
+    &--nudge-right {
+        margin-left: var(--spacing-8);
+    }
 }
 
 .range-text {
