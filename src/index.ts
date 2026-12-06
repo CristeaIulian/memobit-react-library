@@ -12,6 +12,7 @@ export {
     ADULT_RANGES,
     BMI,
     type BMIBand,
+    type BMIMarker,
     type BMIRange,
     calculateBMI,
     getBandColor,

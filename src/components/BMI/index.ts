@@ -1,2 +1,2 @@
-export { BMI } from './BMI';
+export { BMI, type BMIMarker } from './BMI';
 export * from './bmiUtils';
