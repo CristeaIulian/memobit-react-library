@@ -18,10 +18,14 @@
         border-color 0.2s ease,
         color 0.2s ease;
 
-    &:hover:not(:disabled) {
+    &:hover:not(:disabled, .chip--static) {
         border-color: var(--chip-hover-border-color, var(--chip-color));
         background: var(--chip-hover-background-color, var(--card-background-accent-color));
         color: var(--chip-hover-color, var(--body-color-accent));
+    }
+
+    &--static {
+        cursor: default;
     }
 
     &:disabled {
@@ -35,7 +39,7 @@
         color: var(--chip-selected-color, var(--body-accent-color));
     }
 
-    &--selected:hover:not(:disabled) {
+    &--selected:hover:not(:disabled, .chip--static) {
         border-color: var(--chip-selected-border-color, var(--body-accent-color));
         background: var(--chip-selected-background-color, var(--card-background-accent-color));
         color: var(--chip-selected-color, var(--body-accent-color));
@@ -77,7 +81,7 @@
             color: var(--chip-color);
         }
 
-        &.chip--selected:hover:not(:disabled) {
+        &.chip--selected:hover:not(:disabled, .chip--static) {
             border-color: var(--chip-color);
             background: color-mix(in srgb, var(--chip-color) 18%, transparent);
             color: var(--chip-color);
@@ -92,7 +96,7 @@
         background: color-mix(in srgb, var(--chip-color) 22%, transparent);
         color: var(--body-color);
 
-        &:hover:not(:disabled) {
+        &:hover:not(:disabled, .chip--static) {
             background: color-mix(in srgb, var(--chip-color) 32%, transparent);
         }
 
@@ -102,7 +106,7 @@
             color: var(--button-default-color, white);
         }
 
-        &.chip--selected:hover:not(:disabled) {
+        &.chip--selected:hover:not(:disabled, .chip--static) {
             background: var(--chip-color);
             border-color: var(--chip-color);
             color: var(--button-default-color, white);

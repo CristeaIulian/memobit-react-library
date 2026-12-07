@@ -644,7 +644,8 @@
     @include flex-column;
     align-items: center;
     gap: var(--spacing-8);
-    width: var(--spacing-80);
+    // Grows to the widest label, so a long section name ("Antrenament") stays whole inside the rail.
+    min-width: var(--spacing-80);
     height: 100vh;
     padding: var(--spacing-16) var(--spacing-8);
     background-color: var(--card-background-color);
@@ -662,6 +663,7 @@
     color: var(--body-color-muted);
     font-size: var(--font-size-xs);
     font-weight: var(--font-weight-medium);
+    white-space: nowrap;
 
     &:hover {
         background-color: var(--list-hover-background-color);
