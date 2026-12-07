@@ -58,6 +58,7 @@ export const WorkbenchPhone: FC<PageShellProps> = props => {
                 'page-shell--workbench',
                 'page-shell--phone',
                 hasTabBar ? 'page-shell--with-tabs' : '',
+                primaryAction ? 'page-shell--with-fab' : '',
                 primaryAction?.variant ? `page-shell--fab-${primaryAction.variant}` : '',
             ]
                 .filter(Boolean)
