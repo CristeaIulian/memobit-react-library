@@ -562,6 +562,7 @@
         flex: 1 1 auto;
         min-height: 0;
         overflow-y: auto;
+        overscroll-behavior: contain;
         padding: 0 var(--spacing-16) var(--spacing-16);
     }
 
@@ -576,6 +577,15 @@
             justify-content: center;
         }
     }
+
+    // Let go after a pull: the panel slides away or springs back, the backdrop follows.
+    &--settling &__panel {
+        transition: transform var(--transition-fast);
+    }
+
+    &--settling &__backdrop {
+        transition: opacity var(--transition-fast);
+    }
 }
 
 @keyframes page-sheet-up {
@@ -587,6 +597,11 @@
 @media (prefers-reduced-motion: reduce) {
     .page-sheet__panel {
         animation: none;
+    }
+
+    .page-sheet--settling .page-sheet__panel,
+    .page-sheet--settling .page-sheet__backdrop {
+        transition: none;
     }
 }
 
