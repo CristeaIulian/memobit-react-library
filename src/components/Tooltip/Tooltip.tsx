@@ -28,7 +28,11 @@ export const Tooltip: React.FC<TooltipProps> = ({ title, position = 'top', delay
     const [isVisible, setIsVisible] = useState(false);
     const [showingDescendants, setShowingDescendants] = useState(0);
     const reportToParent = useContext(NestedTooltipContext);
-    const [tooltipPosition, setTooltipPosition] = useState<{ top: number; left: number; arrowOffset?: number }>({ top: 0, left: 0 });
+    const [tooltipPosition, setTooltipPosition] = useState<{ top: number; left: number; side: TooltipPosition; arrowOffset?: number }>({
+        top: 0,
+        left: 0,
+        side: position,
+    });
     const timeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
     const closeTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
     const triggerRef = useRef<HTMLSpanElement>(null);
@@ -79,31 +83,43 @@ export const Tooltip: React.FC<TooltipProps> = ({ title, position = 'top', delay
         }
         const tooltipRect = tooltipRef.current.getBoundingClientRect();
         const spacing = 8;
+        const margin = 8;
 
-        let top = 0;
-        let left = 0;
+        const placeOn = (side: TooltipPosition) => {
+            switch (side) {
+                case 'top':
+                    return { top: triggerRect.top - tooltipRect.height - spacing, left: triggerRect.left + triggerRect.width / 2 - tooltipRect.width / 2 };
+                case 'bottom':
+                    return { top: triggerRect.bottom + spacing, left: triggerRect.left + triggerRect.width / 2 - tooltipRect.width / 2 };
+                case 'left':
+                    return { top: triggerRect.top + triggerRect.height / 2 - tooltipRect.height / 2, left: triggerRect.left - tooltipRect.width - spacing };
+                case 'right':
+                    return { top: triggerRect.top + triggerRect.height / 2 - tooltipRect.height / 2, left: triggerRect.right + spacing };
+            }
+        };
 
-        switch (position) {
-            case 'top':
-                top = triggerRect.top - tooltipRect.height - spacing;
-                left = triggerRect.left + triggerRect.width / 2 - tooltipRect.width / 2;
-                break;
-            case 'bottom':
-                top = triggerRect.bottom + spacing;
-                left = triggerRect.left + triggerRect.width / 2 - tooltipRect.width / 2;
-                break;
-            case 'left':
-                top = triggerRect.top + triggerRect.height / 2 - tooltipRect.height / 2;
-                left = triggerRect.left - tooltipRect.width - spacing;
-                break;
-            case 'right':
-                top = triggerRect.top + triggerRect.height / 2 - tooltipRect.height / 2;
-                left = triggerRect.right + spacing;
-                break;
-        }
+        const fitsOn = (side: TooltipPosition) => {
+            const spot = placeOn(side);
+            switch (side) {
+                case 'top':
+                    return spot.top >= margin;
+                case 'bottom':
+                    return spot.top + tooltipRect.height <= window.innerHeight - margin;
+                case 'left':
+                    return spot.left >= margin;
+                case 'right':
+                    return spot.left + tooltipRect.width <= window.innerWidth - margin;
+            }
+        };
+
+        // A trigger near the viewport edge leaves no room on the asked side, and the clamp below
+        // would then slide the tooltip over the trigger itself, its arrow pointing away from it.
+        // Flip to the opposite side when that one has the room.
+        const opposite: Record<TooltipPosition, TooltipPosition> = { top: 'bottom', bottom: 'top', left: 'right', right: 'left' };
+        const side = !fitsOn(position) && fitsOn(opposite[position]) ? opposite[position] : position;
+        let { top, left } = placeOn(side);
 
         // Keep tooltip within viewport
-        const margin = 8;
         if (left < margin) left = margin;
         if (left + tooltipRect.width > window.innerWidth - margin) {
             left = window.innerWidth - tooltipRect.width - margin;
@@ -116,12 +132,12 @@ export const Tooltip: React.FC<TooltipProps> = ({ title, position = 'top', delay
         // The viewport clamp can slide the tooltip off-centre from its trigger, so the arrow is
         // aimed at the trigger's centre rather than the tooltip's, kept clear of the rounded corners.
         const arrowInset = 12;
-        const isVertical = position === 'top' || position === 'bottom';
+        const isVertical = side === 'top' || side === 'bottom';
         const arrowTarget = isVertical ? triggerRect.left + triggerRect.width / 2 - left : triggerRect.top + triggerRect.height / 2 - top;
         const arrowSpan = isVertical ? tooltipRect.width : tooltipRect.height;
         const arrowOffset = Math.min(Math.max(arrowTarget, arrowInset), arrowSpan - arrowInset);
 
-        setTooltipPosition({ top, left, arrowOffset });
+        setTooltipPosition({ top, left, side, arrowOffset });
     }, [position]);
 
     const handleMouseEnter = () => {
@@ -239,7 +255,7 @@ export const Tooltip: React.FC<TooltipProps> = ({ title, position = 'top', delay
                 createPortal(
                     <div
                         ref={tooltipRef}
-                        className={`tooltip tooltip--${position} ${isInteractive ? 'tooltip--scrollable' : ''} ${className}`}
+                        className={`tooltip tooltip--${tooltipPosition.side} ${isInteractive ? 'tooltip--scrollable' : ''} ${className}`}
                         style={{
                             top: `${tooltipPosition.top}px`,
                             left: `${tooltipPosition.left}px`,
@@ -251,11 +267,11 @@ export const Tooltip: React.FC<TooltipProps> = ({ title, position = 'top', delay
                     >
                         {title}
                         <div
-                            className={`tooltip__arrow tooltip__arrow--${position}`}
+                            className={`tooltip__arrow tooltip__arrow--${tooltipPosition.side}`}
                             style={
                                 tooltipPosition.arrowOffset === undefined
                                     ? undefined
-                                    : position === 'top' || position === 'bottom'
+                                    : tooltipPosition.side === 'top' || tooltipPosition.side === 'bottom'
                                       ? { left: `${tooltipPosition.arrowOffset}px` }
                                       : { top: `${tooltipPosition.arrowOffset}px` }
                             }
