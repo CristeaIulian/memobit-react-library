@@ -94,26 +94,28 @@
         }
     }
 
+    // A toast floats over the page, so a soft (translucent) tint is laid over an opaque
+    // surface; otherwise the content underneath shows through the message.
     &.toast-success {
-        background-color: var(--toast-success-background-color);
+        background: linear-gradient(var(--toast-success-background-color), var(--toast-success-background-color)), var(--modal-background-color);
         border-color: var(--toast-success-border-color);
         color: var(--toast-success-color);
     }
 
     &.toast-danger {
-        background-color: var(--toast-danger-background-color);
+        background: linear-gradient(var(--toast-danger-background-color), var(--toast-danger-background-color)), var(--modal-background-color);
         border-color: var(--toast-danger-border-color);
         color: var(--toast-danger-color);
     }
 
     &.toast-warning {
-        background-color: var(--toast-warning-background-color);
+        background: linear-gradient(var(--toast-warning-background-color), var(--toast-warning-background-color)), var(--modal-background-color);
         border-color: var(--toast-warning-border-color);
         color: var(--toast-warning-color);
     }
 
     &.toast-info {
-        background-color: var(--toast-info-background-color);
+        background: linear-gradient(var(--toast-info-background-color), var(--toast-info-background-color)), var(--modal-background-color);
         border-color: var(--toast-info-border-color);
         color: var(--toast-info-color);
     }

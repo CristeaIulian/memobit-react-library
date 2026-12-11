@@ -77,25 +77,25 @@
     animation: toast-in 0.3s ease-out forwards;
 
     &--info {
-        background-color: var(--toast-info-background-color);
+        background: linear-gradient(var(--toast-info-background-color), var(--toast-info-background-color)), var(--modal-background-color);
         color: var(--toast-info-color);
         border-left: var(--spacing-4) solid var(--toast-info-border-color);
     }
 
     &--success {
-        background-color: var(--toast-success-background-color);
+        background: linear-gradient(var(--toast-success-background-color), var(--toast-success-background-color)), var(--modal-background-color);
         color: var(--toast-success-color);
         border-left: var(--spacing-4) solid var(--toast-success-border-color);
     }
 
     &--warning {
-        background-color: var(--toast-warning-background-color);
+        background: linear-gradient(var(--toast-warning-background-color), var(--toast-warning-background-color)), var(--modal-background-color);
         color: var(--toast-warning-color);
         border-left: var(--spacing-4) solid var(--toast-warning-border-color);
     }
 
     &--danger {
-        background-color: var(--toast-danger-background-color);
+        background: linear-gradient(var(--toast-danger-background-color), var(--toast-danger-background-color)), var(--modal-background-color);
         color: var(--toast-danger-color);
         border-left: var(--spacing-4) solid var(--toast-danger-border-color);
     }
