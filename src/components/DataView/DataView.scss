@@ -550,6 +550,7 @@
 
     &__card-actions {
         display: flex;
+        flex-wrap: wrap;
         gap: var(--spacing-8);
         justify-content: flex-end;
         padding-top: var(--spacing-8);
