@@ -42,6 +42,25 @@
         fill: none;
     }
 
+    &__segment {
+        transition: opacity 0.2s ease;
+
+        &--labelled {
+            cursor: pointer;
+        }
+    }
+
+    // While one part's tooltip is up, the others step back so it reads as the one named.
+    &--segment-active .progress-ring__segment:not(.progress-ring__segment--active) {
+        opacity: 0.35;
+    }
+
+    // The point a part's tooltip is aimed at: the middle of its arc, drawn as nothing.
+    &__anchor {
+        position: absolute;
+        pointer-events: none;
+    }
+
     &__track {
         stroke: var(--progress-bar-background-color);
     }

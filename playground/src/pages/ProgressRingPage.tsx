@@ -44,11 +44,11 @@ export const ProgressRingPage: React.FC = () => {
                             size="large"
                             thickness={12}
                             state="success"
-                            label="Meals, lunch over"
+                            label="Meals, lunch over (hover or tap a part)"
                             segments={[
-                                { key: 'breakfast', max: 540, value: 420 },
-                                { key: 'lunch', max: 720, value: 900 },
-                                { key: 'dinner', max: 540, value: 180 },
+                                { key: 'breakfast', label: 'Breakfast: 420 / 540 kcal', max: 540, value: 420 },
+                                { key: 'lunch', label: 'Lunch: 900 / 720 kcal', max: 720, value: 900 },
+                                { key: 'dinner', label: 'Dinner: 180 / 540 kcal', max: 540, value: 180 },
                             ]}
                         />
                         <ProgressRing

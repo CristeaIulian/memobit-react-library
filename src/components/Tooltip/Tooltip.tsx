@@ -15,6 +15,11 @@ interface TooltipProps {
     className?: string;
     maxWidth?: number | string;
     maxHeight?: number | string;
+    /**
+     * Shows or hides the tooltip from outside instead of on hover and tap: for a trigger that cannot take
+     * its events itself, such as one part of an SVG drawing. Left out, the tooltip runs itself.
+     */
+    isOpen?: boolean;
 }
 
 /**
@@ -24,7 +29,17 @@ interface TooltipProps {
  */
 const NestedTooltipContext = createContext<((isShowing: boolean) => void) | null>(null);
 
-export const Tooltip: React.FC<TooltipProps> = ({ title, position = 'top', delay = 200, children, disabled = false, className = '', maxWidth, maxHeight }) => {
+export const Tooltip: React.FC<TooltipProps> = ({
+    title,
+    position = 'top',
+    delay = 200,
+    children,
+    disabled = false,
+    className = '',
+    maxWidth,
+    maxHeight,
+    isOpen,
+}) => {
     const [isVisible, setIsVisible] = useState(false);
     const [showingDescendants, setShowingDescendants] = useState(0);
     const reportToParent = useContext(NestedTooltipContext);
@@ -40,10 +55,12 @@ export const Tooltip: React.FC<TooltipProps> = ({ title, position = 'top', delay
     const isTouchInteractionRef = useRef(false);
     const isInteractive = maxHeight !== undefined;
     const closeDelay = isInteractive ? 150 : 0;
+    const isControlled = isOpen !== undefined;
+    const isOpenNow = isControlled ? isOpen : isVisible;
     const hasContent = Boolean(title) && !disabled;
-    const isShown = isVisible && hasContent && showingDescendants === 0;
+    const isShown = isOpenNow && hasContent && showingDescendants === 0;
     // Claimed while this tooltip or any tooltip inside it is up, so every ancestor stays hidden.
-    const isClaiming = (isVisible && hasContent) || showingDescendants > 0;
+    const isClaiming = (isOpenNow && hasContent) || showingDescendants > 0;
 
     const handleDescendantShowing = useCallback((isShowing: boolean) => {
         setShowingDescendants(count => Math.max(0, count + (isShowing ? 1 : -1)));
@@ -141,7 +158,7 @@ export const Tooltip: React.FC<TooltipProps> = ({ title, position = 'top', delay
     }, [position]);
 
     const handleMouseEnter = () => {
-        if (disabled || isTouchInteractionRef.current) return;
+        if (isControlled || disabled || isTouchInteractionRef.current) return;
 
         if (closeTimeoutRef.current) {
             clearTimeout(closeTimeoutRef.current);
@@ -153,7 +170,7 @@ export const Tooltip: React.FC<TooltipProps> = ({ title, position = 'top', delay
     };
 
     const handleMouseLeave = () => {
-        if (isTouchInteractionRef.current) return;
+        if (isControlled || isTouchInteractionRef.current) return;
         if (timeoutRef.current) {
             clearTimeout(timeoutRef.current);
         }
@@ -166,7 +183,7 @@ export const Tooltip: React.FC<TooltipProps> = ({ title, position = 'top', delay
 
     const handlePointerDown = (event: React.PointerEvent<HTMLSpanElement>) => {
         if (event.pointerType !== 'touch' && event.pointerType !== 'pen') return;
-        if (disabled) return;
+        if (isControlled || disabled) return;
 
         isTouchInteractionRef.current = true;
         if (timeoutRef.current) {
@@ -183,8 +200,13 @@ export const Tooltip: React.FC<TooltipProps> = ({ title, position = 'top', delay
         // Scrolling moves the trigger out from under the pointer — often behind an `overflow`
         // ancestor that clips it — without a mouseleave, so following it would leave a tooltip
         // pointing at nothing. Close instead; only scrolling inside an interactive tooltip keeps it.
+        // Opened from outside, it cannot close itself: it follows the trigger instead.
         const handleScroll = (event: Event) => {
             if (event.target instanceof Node && tooltipRef.current?.contains(event.target)) return;
+            if (isControlled) {
+                calculatePosition();
+                return;
+            }
             setIsVisible(false);
         };
 
@@ -196,7 +218,7 @@ export const Tooltip: React.FC<TooltipProps> = ({ title, position = 'top', delay
             window.removeEventListener('scroll', handleScroll, true);
             window.removeEventListener('resize', calculatePosition);
         };
-    }, [isShown, calculatePosition]);
+    }, [isShown, isControlled, calculatePosition]);
 
     useEffect(() => {
         if (!isVisible) return;
