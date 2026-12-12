@@ -13,6 +13,10 @@ import {
     useState,
 } from 'react';
 
+import { libMessages } from '../../contexts/LanguageContext/libMessages';
+import { useMessages } from '../../hooks/useLanguage';
+import { Tooltip } from '../Tooltip';
+
 import './Splitter.scss';
 
 export type SplitterOrientation = 'horizontal' | 'vertical';
@@ -83,6 +87,7 @@ export const Splitter: FC<SplitterProps> = ({
     panes,
     resetOnDoubleClick = true,
 }: SplitterProps): ReactElement => {
+    const t = useMessages(libMessages);
     const initialSizes = useMemo(() => resolveInitialSizes(panes), [panes]);
     const [sizes, setSizes] = useState<number[]>(initialSizes);
     const containerRef = useRef<HTMLDivElement>(null);
@@ -209,18 +214,19 @@ export const Splitter: FC<SplitterProps> = ({
                     </div>
 
                     {index < panes.length - 1 && (
-                        <div
-                            className="splitter__gutter"
-                            onDoubleClick={handleDoubleClick}
-                            onKeyDown={event => handleKeyDown(event, index)}
-                            onPointerDown={event => handlePointerDown(event, index)}
-                            onPointerMove={handlePointerMove}
-                            onPointerUp={handlePointerUp}
-                            tabIndex={0}
-                            title={resetOnDoubleClick ? 'Drag to resize — double-click to reset' : 'Drag to resize'}
-                        >
-                            <span className="splitter__gutter-grip" />
-                        </div>
+                        <Tooltip title={resetOnDoubleClick ? t.splitterResizeReset : t.splitterResize}>
+                            <div
+                                className="splitter__gutter"
+                                onDoubleClick={handleDoubleClick}
+                                onKeyDown={event => handleKeyDown(event, index)}
+                                onPointerDown={event => handlePointerDown(event, index)}
+                                onPointerMove={handlePointerMove}
+                                onPointerUp={handlePointerUp}
+                                tabIndex={0}
+                            >
+                                <span className="splitter__gutter-grip" />
+                            </div>
+                        </Tooltip>
                     )}
                 </Fragment>
             ))}

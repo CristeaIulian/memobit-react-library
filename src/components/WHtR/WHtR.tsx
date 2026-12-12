@@ -1,11 +1,15 @@
 import React from 'react';
 
+import { type LibMessages, libMessages } from '../../contexts/LanguageContext/libMessages';
+import { useMessages } from '../../hooks/useLanguage';
+
 import './WHtR.scss';
+
+type WHtRBand = keyof LibMessages['whtrLabels'];
 
 interface WHtRRange {
     max: number;
-    label: string;
-    shortLabel?: string;
+    band: WHtRBand;
     color: string;
     percentage: number;
 }
@@ -19,19 +23,14 @@ interface WHtRProps {
 }
 
 const RANGES: WHtRRange[] = [
-    { max: 0.4, label: 'Underweight', color: '#00BFFF', percentage: 20 },
-    { max: 0.5, label: 'Healthy', color: '#7ED321', percentage: 25 },
-    { max: 0.6, label: 'At risk', color: '#FFD700', percentage: 25 },
-    { max: 0.7, label: 'High Risk', shortLabel: 'Hi. Risk', color: '#FF8C00', percentage: 15 },
-    { max: 1.0, label: 'Very High', shortLabel: 'Critical', color: '#FF4444', percentage: 15 },
+    { max: 0.4, band: 'underweight', color: '#00BFFF', percentage: 20 },
+    { max: 0.5, band: 'healthy', color: '#7ED321', percentage: 25 },
+    { max: 0.6, band: 'atRisk', color: '#FFD700', percentage: 25 },
+    { max: 0.7, band: 'highRisk', color: '#FF8C00', percentage: 15 },
+    { max: 1.0, band: 'veryHigh', color: '#FF4444', percentage: 15 },
 ];
 
-const getCategory = (whtr: number): { label: string; color: string } => {
-    for (const range of RANGES) {
-        if (whtr <= range.max) return { label: range.label, color: range.color };
-    }
-    return { label: RANGES[RANGES.length - 1].label, color: RANGES[RANGES.length - 1].color };
-};
+const getCategoryColor = (whtr: number): string => (RANGES.find(range => whtr <= range.max) ?? RANGES[RANGES.length - 1]).color;
 
 const getIndicatorPosition = (whtr: number): number => {
     const mins = [0, 0.4, 0.5, 0.6, 0.7];
@@ -48,8 +47,10 @@ const getIndicatorPosition = (whtr: number): number => {
 };
 
 export const WHtR: React.FC<WHtRProps> = ({ belly, height, isSimplified = false, showLabels = true, showIndicator = true }) => {
+    const t = useMessages(libMessages);
     const whtr = Math.round((belly / height) * 100) / 100;
-    const category = getCategory(whtr);
+    const categoryColor = getCategoryColor(whtr);
+    const bandLabels = isSimplified ? t.whtrShortLabels : t.whtrLabels;
     const indicatorPosition = getIndicatorPosition(whtr);
 
     const rangeLabels = ['<0.4', '0.4-0.5', '0.5-0.6', '0.6-0.7', '>0.7'];
@@ -59,7 +60,7 @@ export const WHtR: React.FC<WHtRProps> = ({ belly, height, isSimplified = false,
             {showIndicator && (
                 <div className="whtr-indicator-section">
                     <div className="whtr-indicator-pointer" style={{ left: `${indicatorPosition}%` }}>
-                        <div className="whtr-indicator-value" style={{ color: category.color }}>
+                        <div className="whtr-indicator-value" style={{ color: categoryColor }}>
                             {whtr.toFixed(2)}
                         </div>
                         <div className="whtr-pointer-arrow"></div>
@@ -79,7 +80,7 @@ export const WHtR: React.FC<WHtRProps> = ({ belly, height, isSimplified = false,
                 <div className="whtr-labels-row">
                     {RANGES.map((range, index) => (
                         <div key={index} className="whtr-label-segment" style={{ width: `${range.percentage}%` }}>
-                            <div className="whtr-label-text">{isSimplified ? range.shortLabel || range.label : range.label}</div>
+                            <div className="whtr-label-text">{bandLabels[range.band]}</div>
                         </div>
                     ))}
                 </div>

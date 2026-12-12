@@ -1,8 +1,10 @@
 import React, { FocusEvent, KeyboardEvent, useCallback, useEffect, useRef, useState } from 'react';
 
+import { libMessages } from '../../contexts/LanguageContext/libMessages';
 import { htmlToMarkdown } from '../../helpers/HtmlContent';
+import { useMessages } from '../../hooks/useLanguage';
 
-import { DEFAULT_TABLE_HTML } from './helpers';
+import { buildDefaultTableHtml } from './helpers';
 import { useEditorHistory } from './hooks/useEditorHistory';
 import { useLinkPrompt } from './hooks/useLinkPrompt';
 import { useTableOps } from './hooks/useTableOps';
@@ -39,6 +41,7 @@ export const RichTextEditor = ({
     required = false,
     value,
 }: RichTextEditorProps) => {
+    const t = useMessages(libMessages);
     const editorRef = useRef<HTMLDivElement>(null);
     const isInternalUpdate = useRef(false);
     const tableToolbarRef = useRef<HTMLDivElement>(null);
@@ -86,7 +89,7 @@ export const RichTextEditor = ({
         addColumnRight,
         removeColumn,
         deleteTable,
-    } = useTableOps({ editorRef, snapshotForUndo, emitChange });
+    } = useTableOps({ editorRef, snapshotForUndo, emitChange, cellText: t.rteCell, headerText: t.rteHeader });
 
     const updateActiveCommands = useCallback(() => {
         const commands = ['bold', 'italic', 'underline', 'insertUnorderedList', 'insertOrderedList'];
@@ -177,8 +180,8 @@ export const RichTextEditor = ({
     }, [snapshotForUndo, emitChange]);
 
     const insertTable = useCallback(() => {
-        exec('insertHTML', DEFAULT_TABLE_HTML);
-    }, [exec]);
+        exec('insertHTML', buildDefaultTableHtml(t));
+    }, [exec, t]);
 
     const handleEditorClick = useCallback(
         (e: React.MouseEvent<HTMLDivElement>) => {

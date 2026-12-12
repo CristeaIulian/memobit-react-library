@@ -1,8 +1,10 @@
 import { type ReactElement, useCallback, useEffect, useState } from 'react';
 
+import { type LibMessages, libMessages } from '../../contexts/LanguageContext/libMessages';
 import { formatBytes } from '../../helpers/Format';
 import { buildRequestHeaders, HttpMethod } from '../../helpers/Http';
 import { useAuth } from '../../hooks/useAuth';
+import { useMessages } from '../../hooks/useLanguage';
 import { Checkbox } from '../Checkbox';
 import { Modal } from '../Modal';
 import { ProgressBar } from '../ProgressBar';
@@ -45,22 +47,17 @@ type Phase = 'idle' | 'pulling' | 'done';
 
 const formatDuration = (ms: number): string => (ms < 1000 ? `${ms} ms` : `${(ms / 1000).toFixed(1)} s`);
 
-const describeFiles = (files: FilesSummary): string => {
-    if (!files.filesOnProd) {
-        return 'Prod has no uploaded files for this app, so local files were left as they are.';
-    }
-    const parts = [`${files.filesDownloaded} files downloaded (${formatBytes(files.bytesDownloaded, 1)})`, `${files.filesUnchanged} already up to date`];
-    if (files.filesRemoved > 0) {
-        parts.push(`${files.filesRemoved} local-only removed`);
-    }
-    return `Uploaded files: ${parts.join(', ')}.`;
-};
+const describeFiles = (files: FilesSummary, t: LibMessages): string =>
+    files.filesOnProd
+        ? t.devSyncFilesSummary(files.filesDownloaded, formatBytes(files.bytesDownloaded, 1), files.filesUnchanged, files.filesRemoved)
+        : t.devSyncNoProdFiles;
 
 /**
  * Local dev only: replaces this app's local data with a copy from prod, through the
  * framework's devSync/pull (which the framework routes only when APP_ENV is development).
  */
 export function DevSyncModal({ isOpen, onClose }: DevSyncModalProps): ReactElement {
+    const t = useMessages(libMessages);
     const { config } = useAuth();
     const [withStructure, setWithStructure] = useState(false);
     const [withFiles, setWithFiles] = useState(false);
@@ -79,11 +76,11 @@ export function DevSyncModal({ isOpen, onClose }: DevSyncModalProps): ReactEleme
             });
             const data = (await response.json().catch(() => ({}))) as ApiResponse<T>;
             if (!response.ok || !data.success) {
-                throw new Error(data.error || `Request failed (HTTP ${response.status})`);
+                throw new Error(data.error || t.devSyncRequestFailed(response.status));
             }
             return data.data;
         },
-        [config.apiBaseUrl]
+        [config.apiBaseUrl, t]
     );
 
     useEffect(() => {
@@ -95,9 +92,9 @@ export function DevSyncModal({ isOpen, onClose }: DevSyncModalProps): ReactEleme
             .then(status => setIsConfigured(Boolean(status?.configured)))
             .catch(() => {
                 setIsConfigured(false);
-                setError('This server does not offer the sync. It runs only on a local development backend.');
+                setError(t.devSyncUnavailable);
             });
-    }, [isOpen, request]);
+    }, [isOpen, request, t]);
 
     const handlePull = async () => {
         setPhase('pulling');
@@ -106,7 +103,7 @@ export function DevSyncModal({ isOpen, onClose }: DevSyncModalProps): ReactEleme
             setSummary(await request<PullSummary>('/devSync/pull', HttpMethod.Post, { structure: withStructure, files: withFiles }));
             setPhase('done');
         } catch (pullError) {
-            setError(pullError instanceof Error ? pullError.message : 'The sync failed.');
+            setError(pullError instanceof Error ? pullError.message : t.devSyncFailed);
             setPhase('idle');
         }
     };
@@ -118,74 +115,44 @@ export function DevSyncModal({ isOpen, onClose }: DevSyncModalProps): ReactEleme
 
     const primary =
         phase === 'done'
-            ? { text: 'Reload page', icon: 'synchronize' as const, variant: 'info' as const, onClick: () => window.location.reload() }
-            : { text: 'Pull', icon: 'download' as const, variant: 'info' as const, onClick: handlePull, disabled: isPulling || !isConfigured };
+            ? { text: t.devSyncReload, icon: 'synchronize' as const, variant: 'info' as const, onClick: () => window.location.reload() }
+            : { text: t.devSyncPull, icon: 'download' as const, variant: 'info' as const, onClick: handlePull, disabled: isPulling || !isConfigured };
 
     return (
         <Modal
             isOpen={isOpen}
             onClose={handleClose}
-            title="Pull prod data"
+            title={t.accountPullProd}
             titleIcon="synchronize"
             size="small"
             primary={primary}
-            secondary={{ text: 'Close', variant: 'plain', onClick: handleClose, disabled: isPulling }}
+            secondary={{ text: t.close, variant: 'plain', onClick: handleClose, disabled: isPulling }}
         >
             <div className="DevSyncModal">
-                <p className="DevSyncModal_hint">Replaces this app&apos;s local data with a copy from prod. Nothing outside this app is touched.</p>
+                <p className="DevSyncModal_hint">{t.devSyncHint}</p>
 
                 <div className="DevSyncModal_options">
-                    <Checkbox
-                        label="Also copy the table structures"
-                        checked={withStructure}
-                        disabled={isPulling || phase === 'done'}
-                        onChange={setWithStructure}
-                    />
-                    <p className="DevSyncModal_optionHint">
-                        {withStructure
-                            ? 'Drops and recreates the tables from prod. Local schema changes not yet on prod are lost.'
-                            : 'Keeps the local tables as they are and replaces only their rows.'}
-                    </p>
+                    <Checkbox label={t.devSyncStructure} checked={withStructure} disabled={isPulling || phase === 'done'} onChange={setWithStructure} />
+                    <p className="DevSyncModal_optionHint">{withStructure ? t.devSyncStructureOn : t.devSyncStructureOff}</p>
                 </div>
 
                 <div className="DevSyncModal_options">
-                    <Checkbox
-                        label="Also copy the uploaded images and files"
-                        checked={withFiles}
-                        disabled={isPulling || phase === 'done'}
-                        onChange={setWithFiles}
-                    />
-                    <p className="DevSyncModal_optionHint">
-                        {withFiles
-                            ? 'Downloads only what is new or changed in data-files, and removes local files prod does not have. The first pull can take a while.'
-                            : 'Leaves the local data-files folder as it is.'}
-                    </p>
+                    <Checkbox label={t.devSyncFiles} checked={withFiles} disabled={isPulling || phase === 'done'} onChange={setWithFiles} />
+                    <p className="DevSyncModal_optionHint">{withFiles ? t.devSyncFilesOn : t.devSyncFilesOff}</p>
                 </div>
 
-                {isConfigured === false && !error && (
-                    <p className="DevSyncModal_warning">Add SYNC_KEY to this app&apos;s .env (the same value as the prod hub&apos;s) to enable the sync.</p>
-                )}
+                {isConfigured === false && !error && <p className="DevSyncModal_warning">{t.devSyncNoKey}</p>}
 
-                {isPulling && <ProgressBar value={100} striped animated showPercentage={false} label="Pulling from prod…" />}
+                {isPulling && <ProgressBar value={100} striped animated showPercentage={false} label={t.devSyncPulling} />}
 
                 {error && <p className="DevSyncModal_error">{error}</p>}
 
                 {summary && (
                     <div className="DevSyncModal_summary">
-                        <p className="DevSyncModal_success">
-                            Copied {summary.rows} rows across {summary.tables} tables in {formatDuration(summary.durationMs)}.
-                        </p>
-                        {summary.files && <p className="DevSyncModal_hint">{describeFiles(summary.files)}</p>}
-                        {summary.skippedTables.length > 0 && (
-                            <p className="DevSyncModal_warning">
-                                Not on local, skipped: {summary.skippedTables.join(', ')}. Tick the structures option to create them.
-                            </p>
-                        )}
-                        {summary.unmatchedUsers.length > 0 && (
-                            <p className="DevSyncModal_warning">
-                                No local account for {summary.unmatchedUsers.join(', ')}, so their rows keep the prod user id.
-                            </p>
-                        )}
+                        <p className="DevSyncModal_success">{t.devSyncCopied(summary.rows, summary.tables, formatDuration(summary.durationMs))}</p>
+                        {summary.files && <p className="DevSyncModal_hint">{describeFiles(summary.files, t)}</p>}
+                        {summary.skippedTables.length > 0 && <p className="DevSyncModal_warning">{t.devSyncSkipped(summary.skippedTables.join(', '))}</p>}
+                        {summary.unmatchedUsers.length > 0 && <p className="DevSyncModal_warning">{t.devSyncUnmatched(summary.unmatchedUsers.join(', '))}</p>}
                     </div>
                 )}
             </div>

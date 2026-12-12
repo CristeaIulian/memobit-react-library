@@ -2,6 +2,9 @@ import { type CSSProperties, type FC, type ReactElement, useEffect, useRef, useS
 
 import { createPortal } from 'react-dom';
 
+import { libMessages } from '../../contexts/LanguageContext/libMessages';
+import { useMessages } from '../../hooks/useLanguage';
+
 import './NotificationPanel.scss';
 
 export interface NotificationPanelItem {
@@ -25,11 +28,15 @@ interface NotificationPanelProps {
 
 export const NotificationPanel: FC<NotificationPanelProps> = ({
     items,
-    buttonLabel = 'Alerts',
-    panelTitle = 'Notifications',
-    emptyMessage = 'No active notifications.',
+    buttonLabel: buttonLabelProp,
+    panelTitle: panelTitleProp,
+    emptyMessage: emptyMessageProp,
     onItemClick,
 }): ReactElement => {
+    const t = useMessages(libMessages);
+    const buttonLabel = buttonLabelProp ?? t.notifyButton;
+    const panelTitle = panelTitleProp ?? t.notifyTitle;
+    const emptyMessage = emptyMessageProp ?? t.notifyEmpty;
     const [isOpen, setIsOpen] = useState(false);
     const [panelStyle, setPanelStyle] = useState<CSSProperties>({ opacity: 0 });
     const buttonRef = useRef<HTMLButtonElement>(null);

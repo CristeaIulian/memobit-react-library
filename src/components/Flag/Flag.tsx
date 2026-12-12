@@ -1,5 +1,7 @@
 import React from 'react';
 
+import { libMessages } from '../../contexts/LanguageContext/libMessages';
+import { useMessages } from '../../hooks/useLanguage';
 import { Tooltip } from '../Tooltip';
 
 import './Flag.scss';
@@ -11,10 +13,11 @@ interface FlagsProps {
 }
 
 export const Flag: React.FC<FlagsProps> = ({ code, size = 'md', className = '' }) => {
+    const t = useMessages(libMessages);
     // Fallback for unsupported country codes
     if (!code) {
         return (
-            <Tooltip title={`Unsupported country code: ${code}`}>
+            <Tooltip title={t.flagUnsupported(code)}>
                 <div className={`flags flags--fallback flags--${size} ${className}`}>?</div>
             </Tooltip>
         );
@@ -26,10 +29,10 @@ export const Flag: React.FC<FlagsProps> = ({ code, size = 'md', className = '' }
     return (
         <picture className={`flag flag--${size} ${className}`}>
             <source srcSet={flagUrlWebp} type="image/webp" />
-            <Tooltip title={`Country: ${code.toUpperCase()}`}>
+            <Tooltip title={t.flagCountry(code.toUpperCase())}>
                 <img
                     src={flagUrl}
-                    alt={`${code.toUpperCase()} flag`}
+                    alt={t.flagAlt(code.toUpperCase())}
                     loading="lazy"
                     onError={e => {
                         // Fallback to PNG if WebP fails

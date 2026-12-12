@@ -1,12 +1,12 @@
 import { CSSProperties, DragEvent, PointerEvent as ReactPointerEvent, useCallback, useEffect, useMemo, useState } from 'react';
 
-import { getIsoWeek, getMonthMatrix, isSameDay, isToday, isWeekend } from '../../helpers/Datetime';
+import { libMessages } from '../../contexts/LanguageContext/libMessages';
+import { formatDate, getIsoWeek, getMonthMatrix, isSameDay, isToday, isWeekend } from '../../helpers/Datetime';
+import { useLanguage, useMessages } from '../../hooks/useLanguage';
 
 import { EventCalendarChip } from './EventCalendar.Chip';
 import { bucketEventsByDay, isMultiDayEvent, layoutWeekSpans, startOfDay } from './EventCalendar.helpers';
 import { CalendarEvent, EventCalendarViewProps } from './EventCalendar.types';
-
-const DAY_NAMES = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 
 interface EventCalendarMonthProps<T> extends EventCalendarViewProps<T> {
     maxEventsPerDay: number;
@@ -33,6 +33,8 @@ export function EventCalendarMonth<T>({
     renderEvent,
     showWeekNumbers,
 }: EventCalendarMonthProps<T>) {
+    const t = useMessages(libMessages);
+    const { language } = useLanguage();
     const [expandedDay, setExpandedDay] = useState<string | null>(null);
     const [dragOverDay, setDragOverDay] = useState<string | null>(null);
     // Anchor is where the press landed, focus is the day under the pointer now. Both null
@@ -109,7 +111,7 @@ export function EventCalendarMonth<T>({
     const buckets = useMemo(() => bucketEventsByDay(events, days), [events, days]);
     const bucketByKey = useMemo(() => new Map(buckets.map(bucket => [bucket.date.toDateString(), bucket])), [buckets]);
 
-    const headerNames = useMemo(() => (firstDayOfWeek === 1 ? [...DAY_NAMES.slice(1), DAY_NAMES[0]] : DAY_NAMES), [firstDayOfWeek]);
+    const headerNames = useMemo(() => (firstDayOfWeek === 1 ? [...t.dayNamesShort.slice(1), t.dayNamesShort[0]] : t.dayNamesShort), [firstDayOfWeek, t]);
 
     const currentMonth = date.getMonth();
     const hasAnyEvent = events.length > 0;
@@ -133,7 +135,7 @@ export function EventCalendarMonth<T>({
     return (
         <div className="event-calendar__month">
             <div className="event-calendar__weekdays">
-                {showWeekNumbers && <div className="event-calendar__week-number event-calendar__week-number--head">Wk</div>}
+                {showWeekNumbers && <div className="event-calendar__week-number event-calendar__week-number--head">{t.calendarWeekShort}</div>}
                 {headerNames.map(name => (
                     <div className="event-calendar__weekday" key={name}>
                         {name}
@@ -195,10 +197,7 @@ export function EventCalendarMonth<T>({
                                         ? [...bucket.allDay.filter(event => !isMultiDayEvent(event)), ...bucket.timed]
                                         : [];
                                     const isExpanded = expandedDay === key;
-                                    const dayLabel =
-                                        day.getDate() === 1
-                                            ? `${day.toLocaleDateString(undefined, { month: 'short' })} ${day.getDate()}`
-                                            : String(day.getDate());
+                                    const dayLabel = day.getDate() === 1 ? `${day.getDate()} ${formatDate(day, 'MMM', language)}` : String(day.getDate());
                                     const visible = isExpanded ? dayEvents : dayEvents.slice(0, maxEventsPerDay);
                                     const hiddenCount = dayEvents.length - visible.length;
 
@@ -268,7 +267,7 @@ export function EventCalendarMonth<T>({
                                                         }}
                                                         type="button"
                                                     >
-                                                        +{hiddenCount} more
+                                                        {t.calendarMore(hiddenCount)}
                                                     </button>
                                                 )}
 
@@ -281,7 +280,7 @@ export function EventCalendarMonth<T>({
                                                         }}
                                                         type="button"
                                                     >
-                                                        Show less
+                                                        {t.calendarShowLess}
                                                     </button>
                                                 )}
                                             </div>

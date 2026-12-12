@@ -1,7 +1,7 @@
 import React, { useMemo } from 'react';
 
 import { libMessages } from '../../contexts/LanguageContext/libMessages';
-import { useMessages } from '../../hooks/useLanguage';
+import { useLanguage, useMessages } from '../../hooks/useLanguage';
 import { Checkbox } from '../Checkbox';
 import { EmptyState } from '../EmptyState';
 import { Icon } from '../Icon';
@@ -63,6 +63,7 @@ export function CardView<T>({
     onToggleGroup,
 }: CardViewProps<T>) {
     const t = useMessages(libMessages);
+    const { language } = useLanguage();
     const cardColumns = columns.filter(col => !col.hideInCard && !(isMobile && col.hideInMobile));
     const pinnedSet = useMemo(() => new Set(pinnedIds ?? []), [pinnedIds]);
     const cardsClassName = `data-view__cards${cardMaxWidth !== undefined ? ' data-view__cards--grid' : ''}`;
@@ -74,8 +75,8 @@ export function CardView<T>({
             id: timeline.idAccessor(row),
             date: timeline.dateAccessor(row),
         }));
-        return calculateTimelineMarkers(items, timeline.granularity);
-    }, [data, timeline]);
+        return calculateTimelineMarkers(items, timeline.granularity, language);
+    }, [data, timeline, language]);
 
     if (data.length === 0) {
         if (empty) {

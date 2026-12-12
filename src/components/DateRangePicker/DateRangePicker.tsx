@@ -2,7 +2,9 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 
 import { createPortal } from 'react-dom';
 
+import { libMessages } from '../../contexts/LanguageContext/libMessages';
 import { addMonths } from '../../helpers/Datetime';
+import { useMessages } from '../../hooks/useLanguage';
 import { Button } from '../Button';
 import { Calendar, type CalendarDateRange } from '../Calendar';
 import { InputText } from '../InputText';
@@ -57,6 +59,7 @@ export const DateRangePicker: React.FC<DateRangePickerProps> = ({
     presets,
     firstDayOfWeek = 0,
 }) => {
+    const t = useMessages(libMessages);
     const [internalRange, setInternalRange] = useState<DateRange>({});
     const [baseMonth, setBaseMonth] = useState(() => new Date());
     const [rangeStart, setRangeStart] = useState<Date | null>(null);
@@ -211,14 +214,13 @@ export const DateRangePicker: React.FC<DateRangePickerProps> = ({
     const calendarContent = (
         <div className="date-range-picker__calendar">
             <div className="date-range-picker__nav">
-                <Tooltip title="Previous month">
+                <Tooltip title={t.previousMonth}>
                     <Button variant="default" icon="caret-left" onClick={() => setBaseMonth(addMonths(baseMonth, -1))} />
                 </Tooltip>
                 <span>
-                    {baseMonth.toLocaleString('default', { month: 'long' })} {baseMonth.getFullYear()} -
-                    {secondMonth.toLocaleString('default', { month: 'long' })} {secondMonth.getFullYear()}
+                    {t.monthNames[baseMonth.getMonth()]} {baseMonth.getFullYear()} -{t.monthNames[secondMonth.getMonth()]} {secondMonth.getFullYear()}
                 </span>
-                <Tooltip title="Next month">
+                <Tooltip title={t.nextMonth}>
                     <Button variant="default" icon="caret-right" onClick={() => setBaseMonth(addMonths(baseMonth, 1))} />
                 </Tooltip>
             </div>
@@ -285,11 +287,11 @@ export const DateRangePicker: React.FC<DateRangePickerProps> = ({
             )}
             <div className="date-range-picker__inputs">
                 <InputText value={startInput} placeholder="YYYY-MM-DD" maxLength={10} onChange={setStartInput} onBlur={handleStartBlur} />
-                <span className="date-range-picker__separator">to</span>
+                <span className="date-range-picker__separator">{t.rangeTo}</span>
                 <InputText value={endInput} placeholder="YYYY-MM-DD" maxLength={10} onChange={setEndInput} onBlur={handleEndBlur} />
                 {!alwaysOpen && (
                     <Button className="date-range-picker__toggle" variant="default" onClick={() => setIsCalendarOpen(previous => !previous)}>
-                        {isCalendarVisible ? 'Hide calendar' : 'Choose dates'}
+                        {isCalendarVisible ? t.hideCalendar : t.chooseDates}
                     </Button>
                 )}
             </div>

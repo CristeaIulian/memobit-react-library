@@ -1,5 +1,7 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 
+import { libMessages } from '../../contexts/LanguageContext/libMessages';
+import { useMessages } from '../../hooks/useLanguage';
 import { Tooltip } from '../Tooltip';
 
 import './SplitPanel.scss';
@@ -33,6 +35,7 @@ export const SplitPanel: React.FC<SplitPanelProps> = ({
     minRightPercent = 20,
     className = '',
 }) => {
+    const t = useMessages(libMessages);
     const [leftPercent, setLeftPercent] = useState(defaultLeftPercent);
     const containerRef = useRef<HTMLDivElement>(null);
     const isDragging = useRef(false);
@@ -104,7 +107,7 @@ export const SplitPanel: React.FC<SplitPanelProps> = ({
             <div className="split-panel__right">
                 <div className="split-panel__right-header">
                     {panelTitle && <h2 className="split-panel__right-title">{panelTitle}</h2>}
-                    <Tooltip title="Close panel">
+                    <Tooltip title={t.closePanel}>
                         <button className="split-panel__close" onClick={onPanelClose}>
                             ✕
                         </button>

@@ -1,5 +1,7 @@
 import React, { RefObject } from 'react';
 
+import { libMessages } from '../../contexts/LanguageContext/libMessages';
+import { useMessages } from '../../hooks/useLanguage';
 import { Tooltip } from '../Tooltip';
 
 import { TableToolbarPos } from './hooks/useTableOps';
@@ -26,50 +28,53 @@ export const RteTableToolbar: React.FC<RteTableToolbarProps> = ({
     addColumnRight,
     removeColumn,
     deleteTable,
-}) => (
-    <div ref={toolbarRef} className="rte-table-toolbar" style={{ top: pos.top, left: pos.left }} onMouseDown={e => e.preventDefault()}>
-        <div className="rte-table-toolbar-group">
-            <Tooltip title="Add row above">
-                <button type="button" className="rte-table-toolbar-btn" onClick={addRowAbove}>
-                    ↑ Row
-                </button>
-            </Tooltip>
-            <Tooltip title="Add row below">
-                <button type="button" className="rte-table-toolbar-btn" onClick={addRowBelow}>
-                    ↓ Row
-                </button>
-            </Tooltip>
-            <Tooltip title="Remove last row">
-                <button type="button" className="rte-table-toolbar-btn rte-table-toolbar-btn--danger" onClick={removeRow}>
-                    − Row
-                </button>
-            </Tooltip>
+}) => {
+    const t = useMessages(libMessages);
+    return (
+        <div ref={toolbarRef} className="rte-table-toolbar" style={{ top: pos.top, left: pos.left }} onMouseDown={e => e.preventDefault()}>
+            <div className="rte-table-toolbar-group">
+                <Tooltip title={t.rteRowAbove}>
+                    <button type="button" className="rte-table-toolbar-btn" onClick={addRowAbove}>
+                        ↑ {t.rteRow}
+                    </button>
+                </Tooltip>
+                <Tooltip title={t.rteRowBelow}>
+                    <button type="button" className="rte-table-toolbar-btn" onClick={addRowBelow}>
+                        ↓ {t.rteRow}
+                    </button>
+                </Tooltip>
+                <Tooltip title={t.rteRowRemove}>
+                    <button type="button" className="rte-table-toolbar-btn rte-table-toolbar-btn--danger" onClick={removeRow}>
+                        − {t.rteRow}
+                    </button>
+                </Tooltip>
+            </div>
+            <div className="rte-table-toolbar-divider" />
+            <div className="rte-table-toolbar-group">
+                <Tooltip title={t.rteColLeft}>
+                    <button type="button" className="rte-table-toolbar-btn" onClick={addColumnLeft}>
+                        ← {t.rteCol}
+                    </button>
+                </Tooltip>
+                <Tooltip title={t.rteColRight}>
+                    <button type="button" className="rte-table-toolbar-btn" onClick={addColumnRight}>
+                        → {t.rteCol}
+                    </button>
+                </Tooltip>
+                <Tooltip title={t.rteColRemove}>
+                    <button type="button" className="rte-table-toolbar-btn rte-table-toolbar-btn--danger" onClick={removeColumn}>
+                        − {t.rteCol}
+                    </button>
+                </Tooltip>
+            </div>
+            <div className="rte-table-toolbar-divider" />
+            <div className="rte-table-toolbar-group">
+                <Tooltip title={t.rteTableDelete}>
+                    <button type="button" className="rte-table-toolbar-btn rte-table-toolbar-btn--danger" onClick={deleteTable}>
+                        ✕ {t.rteTable}
+                    </button>
+                </Tooltip>
+            </div>
         </div>
-        <div className="rte-table-toolbar-divider" />
-        <div className="rte-table-toolbar-group">
-            <Tooltip title="Add column left">
-                <button type="button" className="rte-table-toolbar-btn" onClick={addColumnLeft}>
-                    ← Col
-                </button>
-            </Tooltip>
-            <Tooltip title="Add column right">
-                <button type="button" className="rte-table-toolbar-btn" onClick={addColumnRight}>
-                    → Col
-                </button>
-            </Tooltip>
-            <Tooltip title="Remove last column">
-                <button type="button" className="rte-table-toolbar-btn rte-table-toolbar-btn--danger" onClick={removeColumn}>
-                    − Col
-                </button>
-            </Tooltip>
-        </div>
-        <div className="rte-table-toolbar-divider" />
-        <div className="rte-table-toolbar-group">
-            <Tooltip title="Delete table">
-                <button type="button" className="rte-table-toolbar-btn rte-table-toolbar-btn--danger" onClick={deleteTable}>
-                    ✕ Table
-                </button>
-            </Tooltip>
-        </div>
-    </div>
-);
+    );
+};

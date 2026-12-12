@@ -1,3 +1,7 @@
+import type { Language } from '../../contexts/LanguageContext';
+import { libMessages } from '../../contexts/LanguageContext/libMessages';
+import { formatDate } from '../../helpers/Datetime';
+
 import './TimelineMarkers.scss';
 
 // ─── Types ────────────────────────────────────────────────────────────────────
@@ -18,12 +22,8 @@ export const parseLocalDate = (dateString: string): Date => {
     const [year, month, day] = dateString.split('-').map(Number);
     return new Date(year, month - 1, day);
 };
-export const formatTimelineDate = (date: Date, granularity: 'day' | 'month'): string => {
-    if (granularity === 'month') {
-        return date.toLocaleDateString('en-US', { month: 'long' });
-    }
-    return date.toLocaleDateString('en-US', { day: '2-digit', month: 'short' });
-};
+export const formatTimelineDate = (date: Date, granularity: 'day' | 'month', language: Language = 'en'): string =>
+    granularity === 'month' ? libMessages[language].monthNames[date.getMonth()] : formatDate(date, 'DD MMM', language);
 export const getDateKey = (date: Date, granularity: 'day' | 'month'): string => {
     if (granularity === 'month') {
         return `${date.getFullYear()}-${date.getMonth()}`;
@@ -31,7 +31,11 @@ export const getDateKey = (date: Date, granularity: 'day' | 'month'): string => 
     return `${date.getFullYear()}-${date.getMonth()}-${date.getDate()}`;
 };
 export const getYearKey = (date: Date): string => date.getFullYear().toString();
-export const calculateTimelineMarkers = <T extends TimelineMarkersItem>(items: T[], granularity: 'day' | 'month' = 'day'): Map<number, TimelineMarkerInfo> => {
+export const calculateTimelineMarkers = <T extends TimelineMarkersItem>(
+    items: T[],
+    granularity: 'day' | 'month' = 'day',
+    language: Language = 'en'
+): Map<number, TimelineMarkerInfo> => {
     const markers = new Map<number, TimelineMarkerInfo>();
     let lastYear: string | null = null;
     let lastDate: string | null = null;
@@ -48,7 +52,7 @@ export const calculateTimelineMarkers = <T extends TimelineMarkersItem>(items: T
             showYear,
             showDate,
             yearLabel: showYear ? date.getFullYear().toString() : '',
-            dateLabel: showDate ? formatTimelineDate(date, granularity) : '',
+            dateLabel: showDate ? formatTimelineDate(date, granularity, language) : '',
         });
 
         lastYear = yearKey;

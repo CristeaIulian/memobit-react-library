@@ -1,5 +1,7 @@
 import { FC, useState } from 'react';
 
+import { libMessages } from '../../contexts/LanguageContext/libMessages';
+import { useMessages } from '../../hooks/useLanguage';
 import { IconName } from '../Icon';
 import { InputNumber } from '../InputNumber';
 import { Modal } from '../Modal';
@@ -18,6 +20,7 @@ interface QuickNumberUpdateProps {
 }
 
 export const QuickNumberUpdate: FC<QuickNumberUpdateProps> = ({ isOpen = false, title, onClose, onSave, icon, value, min, max }: QuickNumberUpdateProps) => {
+    const t = useMessages(libMessages);
     const [currentValue, setCurrentValue] = useState<number | undefined>(value);
     const [isSaving, setIsSaving] = useState<boolean>(false);
 
@@ -40,8 +43,8 @@ export const QuickNumberUpdate: FC<QuickNumberUpdateProps> = ({ isOpen = false, 
             size="small"
             onClose={onClose}
             onOverlayClick={onClose}
-            secondary={{ text: 'Cancel', variant: 'default', disabled: isSaving, onClick: onClose }}
-            primary={{ text: isSaving ? 'Saving...' : 'Save', variant: 'success', disabled: isSaving, onClick: handleSave }}
+            secondary={{ text: t.cancel, variant: 'default', disabled: isSaving, onClick: onClose }}
+            primary={{ text: isSaving ? t.saving : t.save, variant: 'success', disabled: isSaving, onClick: handleSave }}
         >
             <div className="quick-number-update">
                 <div className="quick-number-update-content">

@@ -2,8 +2,10 @@ import { type ReactElement, useCallback, useEffect, useState } from 'react';
 
 import { QRCodeSVG } from 'qrcode.react';
 
+import { libMessages } from '../../../contexts/LanguageContext/libMessages';
 import { buildRequestHeaders, HttpMethod } from '../../../helpers/Http';
 import { useAuth } from '../../../hooks/useAuth';
+import { useMessages } from '../../../hooks/useLanguage';
 import type { MfaMethod } from '../../../types/auth.types';
 import { Button } from '../../Button';
 import { InputPassword } from '../../InputPassword';
@@ -21,6 +23,7 @@ interface MfaSetupModalProps {
 type View = 'loading' | 'overview' | 'totp-setup' | 'email-setup' | 'recovery' | 'disable' | 'regen';
 
 export function MfaSetupModal({ isOpen, onClose }: MfaSetupModalProps): ReactElement {
+    const t = useMessages(libMessages);
     const { config } = useAuth();
     const [view, setView] = useState<View>('loading');
     const [enabled, setEnabled] = useState(false);
@@ -46,11 +49,11 @@ export function MfaSetupModal({ isOpen, onClose }: MfaSetupModalProps): ReactEle
             });
             const data = (await response.json().catch(() => ({}))) as Record<string, unknown>;
             if (!response.ok) {
-                throw new Error((data.error as string) || 'Request failed');
+                throw new Error((data.error as string) || t.requestFailed);
             }
             return data;
         },
-        [config.apiBaseUrl]
+        [config.apiBaseUrl, t]
     );
 
     const loadStatus = useCallback(async () => {
@@ -63,10 +66,10 @@ export function MfaSetupModal({ isOpen, onClose }: MfaSetupModalProps): ReactEle
             setMethod((data.method as MfaMethod) ?? null);
             setView('overview');
         } catch {
-            setError('Could not load MFA status.');
+            setError(t.mfaLoadFailed);
             setView('overview');
         }
-    }, [config.apiBaseUrl]);
+    }, [config.apiBaseUrl, t]);
 
     useEffect(() => {
         if (isOpen) {
@@ -84,7 +87,7 @@ export function MfaSetupModal({ isOpen, onClose }: MfaSetupModalProps): ReactEle
         try {
             await fn();
         } catch (err) {
-            setError(err instanceof Error ? err.message : 'Something went wrong.');
+            setError(err instanceof Error ? err.message : t.somethingWentWrong);
         } finally {
             setBusy(false);
         }
@@ -123,7 +126,7 @@ export function MfaSetupModal({ isOpen, onClose }: MfaSetupModalProps): ReactEle
     const doDisable = () =>
         run(async () => {
             await post('/auth/mfaDisable', { password });
-            setToast({ message: 'Two-factor authentication disabled.', type: 'success' });
+            setToast({ message: t.mfaDisabledDone, type: 'success' });
             setPassword('');
             await loadStatus();
         });
@@ -139,12 +142,12 @@ export function MfaSetupModal({ isOpen, onClose }: MfaSetupModalProps): ReactEle
     const doForget = () =>
         run(async () => {
             await post('/auth/mfaForgetDevices');
-            setToast({ message: 'All trusted devices have been signed out.', type: 'success' });
+            setToast({ message: t.mfaDevicesSignedOut, type: 'success' });
         });
 
     const copyRecovery = () => {
         void navigator.clipboard?.writeText(recoveryCodes.join('\n'));
-        setToast({ message: 'Recovery codes copied.', type: 'success' });
+        setToast({ message: t.mfaCodesCopied, type: 'success' });
     };
 
     const formattedSecret = secret.replace(/(.{4})/g, '$1 ').trim();
@@ -152,34 +155,34 @@ export function MfaSetupModal({ isOpen, onClose }: MfaSetupModalProps): ReactEle
     const renderBody = () => {
         switch (view) {
             case 'loading':
-                return <p className="MfaSetupModal__hint">Loading…</p>;
+                return <p className="MfaSetupModal__hint">{t.loading}</p>;
 
             case 'overview':
                 return (
                     <div className="MfaSetupModal__section">
                         <p className="MfaSetupModal__status">
-                            Status: <strong>{enabled ? `Enabled (${method === 'email' ? 'email codes' : 'authenticator app'})` : 'Disabled'}</strong>
+                            {t.mfaStatus} <strong>{enabled ? (method === 'email' ? t.mfaEnabledEmail : t.mfaEnabledApp) : t.mfaOff}</strong>
                         </p>
                         {!enabled ? (
                             <>
-                                <p className="MfaSetupModal__hint">Add a second step at sign-in. Choose a method:</p>
+                                <p className="MfaSetupModal__hint">{t.mfaIntro}</p>
                                 <Button variant="info" fullWidth disabled={busy} onClick={startTotp}>
-                                    Set up authenticator app
+                                    {t.mfaSetupApp}
                                 </Button>
                                 <Button variant="default" fullWidth disabled={busy} onClick={startEmail}>
-                                    Set up email codes
+                                    {t.mfaSetupEmail}
                                 </Button>
                             </>
                         ) : (
                             <>
                                 <Button variant="default" fullWidth disabled={busy} onClick={() => setView('regen')}>
-                                    Regenerate recovery codes
+                                    {t.mfaRegen}
                                 </Button>
                                 <Button variant="default" fullWidth disabled={busy} onClick={() => run(doForget)}>
-                                    Sign out trusted devices
+                                    {t.mfaForget}
                                 </Button>
                                 <Button variant="danger" icon="lock" fullWidth disabled={busy} onClick={() => setView('disable')}>
-                                    Disable two-factor
+                                    {t.mfaDisable}
                                 </Button>
                             </>
                         )}
@@ -189,17 +192,17 @@ export function MfaSetupModal({ isOpen, onClose }: MfaSetupModalProps): ReactEle
             case 'totp-setup':
                 return (
                     <div className="MfaSetupModal__section">
-                        <p className="MfaSetupModal__hint">Scan this with your authenticator app (Google Authenticator, Aegis, 1Password…).</p>
+                        <p className="MfaSetupModal__hint">{t.mfaScan}</p>
                         {otpauthUri && (
                             <div className="MfaSetupModal__qr">
                                 <QRCodeSVG value={otpauthUri} size={192} marginSize={2} />
                             </div>
                         )}
-                        <p className="MfaSetupModal__hint MfaSetupModal__hint--muted">Can’t scan? Choose “Enter a setup key” and type this key (time-based):</p>
+                        <p className="MfaSetupModal__hint MfaSetupModal__hint--muted">{t.mfaCantScan}</p>
                         <div className="MfaSetupModal__secret">{formattedSecret}</div>
-                        <InputText placeholder="6-digit code from the app" value={code} onChange={setCode} autoFocus disabled={busy} />
+                        <InputText placeholder={t.mfaAppCode} value={code} onChange={setCode} autoFocus disabled={busy} />
                         <Button variant="info" icon="key" fullWidth loading={busy} onClick={confirmTotp}>
-                            Verify &amp; enable
+                            {t.mfaVerifyEnable}
                         </Button>
                     </div>
                 );
@@ -207,13 +210,13 @@ export function MfaSetupModal({ isOpen, onClose }: MfaSetupModalProps): ReactEle
             case 'email-setup':
                 return (
                     <div className="MfaSetupModal__section">
-                        <p className="MfaSetupModal__hint">We emailed you a 6-digit code. Enter it below to enable email verification.</p>
-                        <InputText placeholder="6-digit code" value={code} onChange={setCode} autoFocus disabled={busy} />
+                        <p className="MfaSetupModal__hint">{t.mfaEmailSent}</p>
+                        <InputText placeholder={t.mfaEmailCode} value={code} onChange={setCode} autoFocus disabled={busy} />
                         <Button variant="info" icon="key" fullWidth loading={busy} onClick={confirmEmail}>
-                            Verify &amp; enable
+                            {t.mfaVerifyEnable}
                         </Button>
                         <Button variant="default" fullWidth disabled={busy} onClick={startEmail}>
-                            Resend code
+                            {t.mfaResend}
                         </Button>
                     </div>
                 );
@@ -221,20 +224,17 @@ export function MfaSetupModal({ isOpen, onClose }: MfaSetupModalProps): ReactEle
             case 'recovery':
                 return (
                     <div className="MfaSetupModal__section">
-                        <p className="MfaSetupModal__hint">
-                            Save these one-time recovery codes somewhere safe. Each works once if you lose access to your{' '}
-                            {method === 'email' ? 'email' : 'authenticator'}. They are shown only now.
-                        </p>
+                        <p className="MfaSetupModal__hint">{t.mfaRecoveryHint(method === 'email')}</p>
                         <ul className="MfaSetupModal__codes">
                             {recoveryCodes.map(c => (
                                 <li key={c}>{c}</li>
                             ))}
                         </ul>
                         <Button variant="default" fullWidth disabled={busy} onClick={copyRecovery}>
-                            Copy codes
+                            {t.mfaCopyCodes}
                         </Button>
                         <Button variant="success" fullWidth disabled={busy} onClick={loadStatus}>
-                            I&apos;ve saved them
+                            {t.mfaSaved}
                         </Button>
                     </div>
                 );
@@ -242,13 +242,13 @@ export function MfaSetupModal({ isOpen, onClose }: MfaSetupModalProps): ReactEle
             case 'disable':
                 return (
                     <div className="MfaSetupModal__section">
-                        <p className="MfaSetupModal__hint">Confirm your password to disable two-factor authentication.</p>
-                        <InputPassword placeholder="Current password" value={password} onChange={setPassword} autoFocus disabled={busy} />
+                        <p className="MfaSetupModal__hint">{t.mfaDisableHint}</p>
+                        <InputPassword placeholder={t.mfaCurrentPassword} value={password} onChange={setPassword} autoFocus disabled={busy} />
                         <Button variant="danger" icon="lock" fullWidth loading={busy} onClick={doDisable}>
-                            Disable two-factor
+                            {t.mfaDisable}
                         </Button>
                         <Button variant="default" icon="clear" fullWidth disabled={busy} onClick={() => setView('overview')}>
-                            Cancel
+                            {t.cancel}
                         </Button>
                     </div>
                 );
@@ -256,13 +256,13 @@ export function MfaSetupModal({ isOpen, onClose }: MfaSetupModalProps): ReactEle
             case 'regen':
                 return (
                     <div className="MfaSetupModal__section">
-                        <p className="MfaSetupModal__hint">Confirm your password to generate a new set of recovery codes. The old codes stop working.</p>
-                        <InputPassword placeholder="Current password" value={password} onChange={setPassword} autoFocus disabled={busy} />
+                        <p className="MfaSetupModal__hint">{t.mfaRegenHint}</p>
+                        <InputPassword placeholder={t.mfaCurrentPassword} value={password} onChange={setPassword} autoFocus disabled={busy} />
                         <Button variant="info" icon="key" fullWidth loading={busy} onClick={doRegen}>
-                            Generate new codes
+                            {t.mfaGenerate}
                         </Button>
                         <Button variant="default" icon="clear" fullWidth disabled={busy} onClick={() => setView('overview')}>
-                            Cancel
+                            {t.cancel}
                         </Button>
                     </div>
                 );
@@ -270,7 +270,7 @@ export function MfaSetupModal({ isOpen, onClose }: MfaSetupModalProps): ReactEle
     };
 
     return (
-        <Modal isOpen={isOpen} onClose={onClose} title="Two-factor authentication" titleIcon="key" size="medium">
+        <Modal isOpen={isOpen} onClose={onClose} title={t.mfaTitle} titleIcon="key" size="medium">
             <div className="MfaSetupModal">
                 {renderBody()}
                 {error && <div className="MfaSetupModal__error">{error}</div>}

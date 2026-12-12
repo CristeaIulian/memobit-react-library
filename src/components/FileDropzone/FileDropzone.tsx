@@ -1,5 +1,8 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 
+import { libMessages } from '../../contexts/LanguageContext/libMessages';
+import { useMessages } from '../../hooks/useLanguage';
+
 import './FileDropzone.scss';
 
 export interface FileDropzoneProps {
@@ -11,6 +14,7 @@ export interface FileDropzoneProps {
 }
 
 export const FileDropzone: React.FC<FileDropzoneProps> = ({ label, accept, multiple = false, showPreview = true, onFiles }) => {
+    const t = useMessages(libMessages);
     const [isDragging, setIsDragging] = useState(false);
     const [files, setFiles] = useState<File[]>([]);
     const inputRef = useRef<HTMLInputElement | null>(null);
@@ -60,14 +64,14 @@ export const FileDropzone: React.FC<FileDropzoneProps> = ({ label, accept, multi
             >
                 <input ref={inputRef} type="file" accept={accept} multiple={multiple} onChange={event => updateFiles(event.target.files)} />
                 <div className="file-dropzone__content">
-                    <strong>Drop files here</strong>
-                    <span>or click to browse</span>
+                    <strong>{t.dropFiles}</strong>
+                    <span>{t.dropBrowse}</span>
                 </div>
             </div>
 
             {files.length > 0 && (
                 <div className="file-dropzone__files">
-                    <h4>Selected files</h4>
+                    <h4>{t.dropSelected}</h4>
                     <ul>
                         {files.map(file => (
                             <li key={file.name}>
@@ -81,7 +85,7 @@ export const FileDropzone: React.FC<FileDropzoneProps> = ({ label, accept, multi
             {showPreview && previews.length > 0 && (
                 <div className="file-dropzone__previews">
                     {previews.map((url, index) => (
-                        <img key={url} src={url} alt={`Preview ${index + 1}`} />
+                        <img key={url} src={url} alt={t.dropPreview(index + 1)} />
                     ))}
                 </div>
             )}

@@ -1,5 +1,7 @@
 import React, { type ReactNode } from 'react';
 
+import { libMessages } from '../../contexts/LanguageContext/libMessages';
+import { useMessages } from '../../hooks/useLanguage';
 import { Button, type ButtonVariant } from '../Button';
 import { type IconName } from '../Icon';
 
@@ -45,16 +47,18 @@ export const BulkActionBar: React.FC<BulkActionBarProps> = ({
     progress,
     actions,
     onClear,
-    clearLabel = 'Clear',
+    clearLabel: clearLabelProp,
     position = 'bottom',
     className,
 }) => {
+    const t = useMessages(libMessages);
+    const clearLabel = clearLabelProp ?? t.clear;
     const shouldRender = visible ?? selectionCount > 0;
     if (!shouldRender) return null;
 
     const rootClassName = ['memobit-bulk-action-bar', `memobit-bulk-action-bar--${position}`, className].filter(Boolean).join(' ');
 
-    const displayLabel: ReactNode = progress ? formatProgress(progress) : (label ?? `${selectionCount} selected`);
+    const displayLabel: ReactNode = progress ? formatProgress(progress) : (label ?? t.pageSelectedCount(selectionCount));
 
     return (
         <div className={rootClassName}>

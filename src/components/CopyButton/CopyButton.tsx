@@ -1,5 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 
+import { libMessages } from '../../contexts/LanguageContext/libMessages';
+import { useMessages } from '../../hooks/useLanguage';
 import { Button, type ButtonVariant } from '../Button';
 import { Tooltip } from '../Tooltip';
 
@@ -60,11 +62,11 @@ const copyToClipboard = async (value: string): Promise<void> => {
 export const CopyButton: React.FC<CopyButtonProps> = ({
     children,
     className = '',
-    copiedLabel = 'Copied',
+    copiedLabel: copiedLabelProp,
     disabled = false,
-    errorLabel = 'Copy failed',
+    errorLabel: errorLabelProp,
     iconOnly = false,
-    label = 'Copy',
+    label: labelProp,
     onCopy,
     onError,
     resetDelay = 1800,
@@ -73,6 +75,10 @@ export const CopyButton: React.FC<CopyButtonProps> = ({
     value,
     variant = 'ghost',
 }: CopyButtonProps) => {
+    const t = useMessages(libMessages);
+    const copiedLabel = copiedLabelProp ?? t.copyDone;
+    const errorLabel = errorLabelProp ?? t.copyFailed;
+    const label = labelProp ?? t.copy;
     const [status, setStatus] = useState<CopyButtonStatus>('idle');
     const resetTimeoutRef = useRef<number | null>(null);
 

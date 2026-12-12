@@ -1,6 +1,9 @@
 import React, { type ReactNode } from 'react';
 
+import { libMessages } from '../../contexts/LanguageContext/libMessages';
+import { useMessages } from '../../hooks/useLanguage';
 import { Button } from '../Button';
+import { Tooltip } from '../Tooltip';
 
 import './StickyBar.scss';
 
@@ -29,10 +32,12 @@ export const StickyBar: React.FC<StickyBarProps> = ({
     align = 'between',
     visible = true,
     onClose,
-    closeLabel = 'Close',
+    closeLabel: closeLabelProp,
     offset = 0,
     className,
 }) => {
+    const t = useMessages(libMessages);
+    const closeLabel = closeLabelProp ?? t.close;
     if (!visible) return null;
 
     const rootClassName = ['sticky-bar', `sticky-bar--${position}`, `sticky-bar--align-${align}`, className].filter(Boolean).join(' ');
@@ -42,9 +47,11 @@ export const StickyBar: React.FC<StickyBarProps> = ({
         <div className={rootClassName} style={style}>
             <div className="sticky-bar__content">{children}</div>
             {onClose && (
-                <Button className="sticky-bar__close" icon="clear" onClick={onClose} size="small" variant="ghost" title={closeLabel}>
-                    {closeLabel}
-                </Button>
+                <Tooltip title={closeLabel}>
+                    <Button className="sticky-bar__close" icon="clear" onClick={onClose} size="small" variant="ghost">
+                        {closeLabel}
+                    </Button>
+                </Tooltip>
             )}
         </div>
     );

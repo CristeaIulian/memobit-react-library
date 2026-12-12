@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 
 import { Icon } from '../Icon';
+import { Tooltip } from '../Tooltip';
 
 interface TimeSpinnerProps {
     active?: boolean;
@@ -63,20 +64,23 @@ export const TimeSpinner: React.FC<TimeSpinnerProps> = ({ active, disabled, max,
         }
     };
 
+    const input = (
+        <input
+            className="time-spinner__input"
+            disabled={disabled}
+            inputMode="numeric"
+            onBlur={handleBlur}
+            onChange={handleInputChange}
+            onFocus={onFocus}
+            onKeyDown={handleKeyDown}
+            type="text"
+            value={draft ?? pad(value)}
+        />
+    );
+
     return (
         <div className={`time-spinner${active ? ' time-spinner--active' : ''}${disabled ? ' time-spinner--disabled' : ''}`}>
-            <input
-                className="time-spinner__input"
-                disabled={disabled}
-                inputMode="numeric"
-                onBlur={handleBlur}
-                onChange={handleInputChange}
-                onFocus={onFocus}
-                onKeyDown={handleKeyDown}
-                title={title}
-                type="text"
-                value={draft ?? pad(value)}
-            />
+            {title ? <Tooltip title={title}>{input}</Tooltip> : input}
             <span className="time-spinner__steppers">
                 <button className="time-spinner__step" disabled={disabled} onClick={() => shift(1)} tabIndex={-1} type="button">
                     <Icon name="caret-up" />

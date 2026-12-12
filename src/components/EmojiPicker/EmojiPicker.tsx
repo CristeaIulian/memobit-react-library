@@ -1,5 +1,7 @@
 import React, { useMemo, useState } from 'react';
 
+import { type LibMessages, libMessages } from '../../contexts/LanguageContext/libMessages';
+import { useMessages } from '../../hooks/useLanguage';
 import { InputSearch } from '../InputSearch';
 import { Tooltip } from '../Tooltip';
 
@@ -8,9 +10,8 @@ import { EMOJI_KEYWORDS } from './emojiKeywords';
 import './EmojiPicker.scss';
 
 interface EmojiCategory {
-    id: string;
+    id: keyof LibMessages['emojiCategories'];
     icon: string;
-    name: string;
     emojis: string[];
 }
 
@@ -18,7 +19,6 @@ const CATEGORIES: EmojiCategory[] = [
     {
         id: 'smileys',
         icon: '😀',
-        name: 'Smileys',
         emojis: [
             '😀',
             '😃',
@@ -109,7 +109,6 @@ const CATEGORIES: EmojiCategory[] = [
     {
         id: 'people',
         icon: '👋',
-        name: 'People',
         emojis: [
             '👋',
             '🤚',
@@ -191,7 +190,6 @@ const CATEGORIES: EmojiCategory[] = [
     {
         id: 'animals',
         icon: '🐶',
-        name: 'Animals',
         emojis: [
             '🐶',
             '🐱',
@@ -273,7 +271,6 @@ const CATEGORIES: EmojiCategory[] = [
     {
         id: 'food',
         icon: '🍎',
-        name: 'Food',
         emojis: [
             '🍎',
             '🍊',
@@ -368,7 +365,6 @@ const CATEGORIES: EmojiCategory[] = [
     {
         id: 'travel',
         icon: '✈️',
-        name: 'Travel',
         emojis: [
             '🚗',
             '🚕',
@@ -450,7 +446,6 @@ const CATEGORIES: EmojiCategory[] = [
     {
         id: 'activities',
         icon: '⚽',
-        name: 'Activities',
         emojis: [
             '⚽',
             '🏀',
@@ -532,7 +527,6 @@ const CATEGORIES: EmojiCategory[] = [
     {
         id: 'objects',
         icon: '💡',
-        name: 'Objects',
         emojis: [
             '⌚',
             '📱',
@@ -644,7 +638,6 @@ const CATEGORIES: EmojiCategory[] = [
     {
         id: 'symbols',
         icon: '❤️',
-        name: 'Symbols',
         emojis: [
             '❤️',
             '🧡',
@@ -761,6 +754,7 @@ export interface EmojiPickerProps {
 }
 
 export const EmojiPicker: React.FC<EmojiPickerProps> = ({ value, onChange }) => {
+    const t = useMessages(libMessages);
     const [search, setSearch] = useState('');
     const [activeCategory, setActiveCategory] = useState(CATEGORIES[0].id);
 
@@ -770,23 +764,23 @@ export const EmojiPicker: React.FC<EmojiPickerProps> = ({ value, onChange }) => 
         return CATEGORIES.flatMap(cat =>
             cat.emojis.filter(emoji => {
                 const keywords = EMOJI_KEYWORDS[emoji];
-                return keywords?.some(kw => kw.includes(term)) || cat.name.toLowerCase().includes(term);
+                return keywords?.some(kw => kw.includes(term)) || t.emojiCategories[cat.id].toLowerCase().includes(term);
             })
         );
-    }, [search]);
+    }, [search, t]);
 
     const displayEmojis = filteredEmojis ?? CATEGORIES.find(c => c.id === activeCategory)?.emojis ?? [];
 
     return (
         <div className="emoji-picker">
             <div className="emoji-picker__search">
-                <InputSearch placeholder="Search emoji..." value={search} onChange={setSearch} autoFocus />
+                <InputSearch placeholder={t.emojiSearch} value={search} onChange={setSearch} autoFocus />
             </div>
 
             {!filteredEmojis && (
                 <div className="emoji-picker__categories">
                     {CATEGORIES.map(cat => (
-                        <Tooltip key={cat.id} title={cat.name}>
+                        <Tooltip key={cat.id} title={t.emojiCategories[cat.id]}>
                             <button
                                 className={`emoji-picker__cat-btn${activeCategory === cat.id ? ' is-active' : ''}`}
                                 onClick={() => setActiveCategory(cat.id)}
@@ -800,7 +794,7 @@ export const EmojiPicker: React.FC<EmojiPickerProps> = ({ value, onChange }) => 
 
             <div className="emoji-picker__grid">
                 {displayEmojis.length === 0 ? (
-                    <p className="emoji-picker__empty">No results</p>
+                    <p className="emoji-picker__empty">{t.suggestionsNoResults}</p>
                 ) : (
                     displayEmojis.map((emoji, i) => (
                         <button key={i} className={`emoji-picker__emoji${value === emoji ? ' is-selected' : ''}`} onClick={() => onChange?.(emoji)}>

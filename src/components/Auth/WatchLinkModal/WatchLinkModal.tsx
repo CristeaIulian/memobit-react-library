@@ -1,8 +1,11 @@
 import { type ReactElement, useCallback, useEffect, useState } from 'react';
 
+import type { Language } from '../../../contexts/LanguageContext';
+import { libMessages } from '../../../contexts/LanguageContext/libMessages';
 import { formatDate } from '../../../helpers/Datetime';
 import { buildRequestHeaders, HttpMethod } from '../../../helpers/Http';
 import { useAuth } from '../../../hooks/useAuth';
+import { useLanguage, useMessages } from '../../../hooks/useLanguage';
 import { Button } from '../../Button';
 import { InputPIN } from '../../InputPIN';
 import { Modal } from '../../Modal';
@@ -31,7 +34,7 @@ interface ApiResponse<T> {
 
 const CODE_LENGTH = 6;
 
-const formatServerDate = (value: string): string => formatDate(new Date(value.replace(' ', 'T')), 'DD MMM YYYY, HH:mm:ss');
+const formatServerDate = (value: string, language: Language): string => formatDate(new Date(value.replace(' ', 'T')), 'DD MMM YYYY, HH:mm:ss', language);
 
 /**
  * Links a watch app (Garmin Connect IQ) to the signed-in account: the watch shows a 6-character
@@ -39,6 +42,8 @@ const formatServerDate = (value: string): string => formatDate(new Date(value.re
  * Talks to the framework's watch/* routes, which the app must route (see memobit-framework README).
  */
 export function WatchLinkModal({ isOpen, onClose }: WatchLinkModalProps): ReactElement {
+    const t = useMessages(libMessages);
+    const { language } = useLanguage();
     const { config } = useAuth();
     const [code, setCode] = useState('');
     const [error, setError] = useState<string | undefined>();
@@ -57,11 +62,11 @@ export function WatchLinkModal({ isOpen, onClose }: WatchLinkModalProps): ReactE
             });
             const data = (await response.json().catch(() => ({}))) as ApiResponse<T>;
             if (!response.ok || !data.success) {
-                throw new Error(data.error || 'Request failed');
+                throw new Error(data.error || t.requestFailed);
             }
             return data.data;
         },
-        [config.apiBaseUrl]
+        [config.apiBaseUrl, t]
     );
 
     const refresh = useCallback(async () => {
@@ -69,9 +74,9 @@ export function WatchLinkModal({ isOpen, onClose }: WatchLinkModalProps): ReactE
             setWatches((await request<LinkedWatch[]>('/watch/devices', HttpMethod.Get)) ?? []);
             setListError(undefined);
         } catch {
-            setListError('Could not load your linked watches.');
+            setListError(t.watchListFailed);
         }
-    }, [request]);
+    }, [request, t]);
 
     useEffect(() => {
         if (!isOpen) return;
@@ -88,11 +93,11 @@ export function WatchLinkModal({ isOpen, onClose }: WatchLinkModalProps): ReactE
         setSuccess(undefined);
         try {
             const result = await request<{ label: string }>('/watch/link', HttpMethod.Post, { code: value });
-            setSuccess(`${result?.label ?? 'The watch'} is linked. It will sync in a moment.`);
+            setSuccess(t.watchLinked(result?.label));
             setCode('');
             await refresh();
         } catch (linkError) {
-            setError(linkError instanceof Error ? linkError.message : 'That code did not work.');
+            setError(linkError instanceof Error ? linkError.message : t.watchCodeFailed);
         } finally {
             setIsLinking(false);
         }
@@ -103,7 +108,7 @@ export function WatchLinkModal({ isOpen, onClose }: WatchLinkModalProps): ReactE
             await request(`/watch/unlink/${watch.id}`, HttpMethod.Post);
             await refresh();
         } catch {
-            setListError(`Could not sign ${watch.label} out.`);
+            setListError(t.watchSignOutFailed(watch.label));
         }
     };
 
@@ -111,14 +116,20 @@ export function WatchLinkModal({ isOpen, onClose }: WatchLinkModalProps): ReactE
         <Modal
             isOpen={isOpen}
             onClose={onClose}
-            title="Link a watch"
+            title={t.accountLinkWatch}
             titleIcon="link"
             size="small"
-            primary={{ text: 'Link', icon: 'checkmark', variant: 'info', onClick: () => handleLink(code), disabled: code.length !== CODE_LENGTH || isLinking }}
-            secondary={{ text: 'Close', variant: 'plain', onClick: onClose }}
+            primary={{
+                text: t.watchLink,
+                icon: 'checkmark',
+                variant: 'info',
+                onClick: () => handleLink(code),
+                disabled: code.length !== CODE_LENGTH || isLinking,
+            }}
+            secondary={{ text: t.close, variant: 'plain', onClick: onClose }}
         >
             <div className="WatchLinkModal">
-                <p className="WatchLinkModal_hint">Open the app on your watch and type the code it shows.</p>
+                <p className="WatchLinkModal_hint">{t.watchHint}</p>
                 <InputPIN
                     autoFocus
                     length={CODE_LENGTH}
@@ -136,18 +147,18 @@ export function WatchLinkModal({ isOpen, onClose }: WatchLinkModalProps): ReactE
 
                 {watches.length > 0 && (
                     <div className="WatchLinkModal_list">
-                        <span className="WatchLinkModal_listTitle">Linked watches</span>
+                        <span className="WatchLinkModal_listTitle">{t.watchListTitle}</span>
                         {watches.map(watch => (
                             <div key={watch.id} className="WatchLinkModal_item">
                                 <div className="WatchLinkModal_itemText">
                                     <span className="WatchLinkModal_itemName">{watch.label}</span>
                                     <span className="WatchLinkModal_itemMeta">
-                                        Linked {formatServerDate(watch.createdAt)}
-                                        {watch.lastUsedAt ? ` · last synced ${formatServerDate(watch.lastUsedAt)}` : ''}
+                                        {t.watchLinkedOn(formatServerDate(watch.createdAt, language))}
+                                        {watch.lastUsedAt ? t.watchLastSynced(formatServerDate(watch.lastUsedAt, language)) : ''}
                                     </span>
                                 </div>
                                 <Button size="small" variant="ghost" icon="logout" onClick={() => handleUnlink(watch)}>
-                                    Sign out
+                                    {t.watchSignOut}
                                 </Button>
                             </div>
                         ))}

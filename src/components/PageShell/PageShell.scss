@@ -379,10 +379,20 @@
         color: var(--button-info-color);
         // --box-shadow is a colour in the themes, so the shadow's shape is spelled out here.
         box-shadow: 0 var(--spacing-4) var(--spacing-12) var(--box-shadow);
+        transition:
+            transform var(--transition-fast),
+            opacity var(--transition-fast);
 
         &:disabled {
             cursor: default;
             filter: grayscale(1);
+        }
+
+        // Out of the way while the page scrolls down
+        &--hidden {
+            opacity: 0;
+            transform: translateY(var(--spacing-16));
+            pointer-events: none;
         }
     }
 

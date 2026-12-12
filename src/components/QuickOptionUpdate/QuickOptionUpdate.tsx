@@ -2,6 +2,8 @@ import React, { useEffect, useState } from 'react';
 
 import { logger } from '@memobit/core';
 
+import { libMessages } from '../../contexts/LanguageContext/libMessages';
+import { useMessages } from '../../hooks/useLanguage';
 import { IconName } from '../Icon';
 import { Modal } from '../Modal';
 import { Radio } from '../Radio';
@@ -19,6 +21,7 @@ interface QuickOptionUpdateProps {
 }
 
 export const QuickOptionUpdate: React.FC<QuickOptionUpdateProps> = ({ isOpen = false, list, title, onClose, onSave, icon, value }) => {
+    const t = useMessages(libMessages);
     const [workingValue, setWorkingValue] = useState<string | number>(value);
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState('');
@@ -29,7 +32,7 @@ export const QuickOptionUpdate: React.FC<QuickOptionUpdateProps> = ({ isOpen = f
 
     const handleSave = async () => {
         if (!workingValue) {
-            setError('Please select a value');
+            setError(t.quickSelectValue);
             return;
         }
 
@@ -39,7 +42,7 @@ export const QuickOptionUpdate: React.FC<QuickOptionUpdateProps> = ({ isOpen = f
         try {
             await onSave(workingValue);
         } catch (err) {
-            setError(err instanceof Error ? err.message : 'Failed to save');
+            setError(err instanceof Error ? err.message : t.quickSaveFailed);
         } finally {
             setLoading(false);
         }
@@ -62,8 +65,8 @@ export const QuickOptionUpdate: React.FC<QuickOptionUpdateProps> = ({ isOpen = f
                 size="small"
                 onClose={onClose}
                 onOverlayClick={onClose}
-                secondary={{ text: 'Cancel', variant: 'default', disabled: loading, onClick: onClose }}
-                primary={{ text: loading ? 'Saving...' : 'Save', variant: 'success', disabled: loading || !workingValue, onClick: handleSave }}
+                secondary={{ text: t.cancel, variant: 'default', disabled: loading, onClick: onClose }}
+                primary={{ text: loading ? t.saving : t.save, variant: 'success', disabled: loading || !workingValue, onClick: handleSave }}
             >
                 <div className="quick-set-list">
                     {list &&

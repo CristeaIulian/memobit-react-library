@@ -3,6 +3,8 @@ import { CSSProperties, FC, useEffect, useMemo, useState } from 'react';
 import { iconAliases } from '@memobit/icons';
 import { canLoadMoreIcons, iconMap, loadAllIcons } from '@memobit/icons/map';
 
+import { libMessages } from '../../contexts/LanguageContext/libMessages';
+import { useMessages } from '../../hooks/useLanguage';
 import { Icon, IconName } from '../Icon';
 import { InputSearch } from '../InputSearch';
 import { Tooltip } from '../Tooltip';
@@ -46,12 +48,15 @@ export interface IconPickerProps {
  */
 export const IconPicker: FC<IconPickerProps> = ({
     color,
-    emptyLabel = 'No icons match',
+    emptyLabel: emptyLabelProp,
     icons,
     onChange,
-    placeholder = 'Search icons...',
+    placeholder: placeholderProp,
     value,
 }: IconPickerProps) => {
+    const t = useMessages(libMessages);
+    const emptyLabel = emptyLabelProp ?? t.iconsEmpty;
+    const placeholder = placeholderProp ?? t.iconsSearch;
     const [search, setSearch] = useState('');
     const [allIcons, setAllIcons] = useState<IconName[] | null>(STATIC_ICONS);
 
@@ -106,7 +111,7 @@ export const IconPicker: FC<IconPickerProps> = ({
 
             <div className="icon-picker__grid">
                 {isLoading ? (
-                    <p className="icon-picker__empty">Loading icons...</p>
+                    <p className="icon-picker__empty">{t.iconsLoading}</p>
                 ) : shown.length === 0 ? (
                     <p className="icon-picker__empty">{emptyLabel}</p>
                 ) : (

@@ -1,6 +1,8 @@
 import { CSSProperties, DragEvent, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 
+import { libMessages } from '../../contexts/LanguageContext/libMessages';
 import { isToday, isWeekend } from '../../helpers/Datetime';
+import { useMessages } from '../../hooks/useLanguage';
 
 import { EventCalendarChip } from './EventCalendar.Chip';
 import {
@@ -42,6 +44,7 @@ export function EventCalendarWeek<T>({
     onEventClick,
     renderEvent,
 }: EventCalendarWeekProps<T>) {
+    const t = useMessages(libMessages);
     const [dragOverSlot, setDragOverSlot] = useState<string | null>(null);
     const bodyRef = useRef<HTMLDivElement>(null);
 
@@ -127,7 +130,7 @@ export function EventCalendarWeek<T>({
                             .join(' ')}
                         key={day.toDateString()}
                     >
-                        <span className="event-calendar__week-day-name">{day.toLocaleDateString(undefined, { weekday: 'short' })}</span>
+                        <span className="event-calendar__week-day-name">{t.dayNamesShort[day.getDay()]}</span>
                         <span className="event-calendar__week-day-number">{day.getDate()}</span>
                     </div>
                 ))}
@@ -135,7 +138,7 @@ export function EventCalendarWeek<T>({
 
             {hasAllDay && (
                 <div className="event-calendar__all-day">
-                    <div className="event-calendar__gutter-label">All day</div>
+                    <div className="event-calendar__gutter-label">{t.allDay}</div>
                     <div className="event-calendar__all-day-cells" style={{ '--event-calendar-span-lanes': spanLanes } as CSSProperties}>
                         {spans.length > 0 && (
                             <div className="event-calendar__week-spans">

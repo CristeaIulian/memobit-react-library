@@ -1,5 +1,8 @@
 import { FocusEvent, forwardRef, KeyboardEvent, MouseEvent, useCallback, useEffect, useState } from 'react';
 
+import { libMessages } from '../../contexts/LanguageContext/libMessages';
+import { useMessages } from '../../hooks/useLanguage';
+
 import { validateEmail } from './validateEmail';
 
 import './InputEmail.scss';
@@ -34,7 +37,7 @@ export const InputEmail = forwardRef<HTMLInputElement, InputEmailProps>(
             autoComplete = 'on',
             autoFocus,
             disabled,
-            error = 'Please enter a valid email address',
+            error: errorProp,
             highlighted,
             id,
             label,
@@ -55,6 +58,8 @@ export const InputEmail = forwardRef<HTMLInputElement, InputEmailProps>(
         },
         ref
     ) => {
+        const t = useMessages(libMessages);
+        const error = errorProp ?? t.emailInvalid;
         const [isValid, setIsValid] = useState(true);
         const [isTouched, setIsTouched] = useState(false);
 

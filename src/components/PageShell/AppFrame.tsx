@@ -1,6 +1,8 @@
 import { FC, useMemo, useState } from 'react';
 
+import { libMessages } from '../../contexts/LanguageContext/libMessages';
 import { useAccountMenu, UseAccountMenuOptions } from '../../hooks/useAccountMenu';
+import { useMessages } from '../../hooks/useLanguage';
 import { ThemeSettings } from '../ThemeSettings';
 
 import { AppFrameProps, AppFrameTheme } from './PageShell.types';
@@ -26,8 +28,15 @@ const AccountAppFrame: FC<PlainAppFrameProps & { account: UseAccountMenuOptions 
 
 // For apps without sign-in, which have no account menu to carry the Theme entry.
 const ThemeAppFrame: FC<PlainAppFrameProps & { theme: AppFrameTheme }> = ({ theme, menuItems = [], children, ...rest }) => {
+    const t = useMessages(libMessages);
     const [isThemeOpen, setIsThemeOpen] = useState(false);
-    const themeItem = { label: theme.label ?? 'Theme', icon: 'theme-picker' as const, onClick: () => setIsThemeOpen(true), isActive: false, separator: true };
+    const themeItem = {
+        label: theme.label ?? t.accountTheme,
+        icon: 'theme-picker' as const,
+        onClick: () => setIsThemeOpen(true),
+        isActive: false,
+        separator: true,
+    };
 
     return (
         <PlainAppFrame {...rest} menuItems={[...menuItems, themeItem]}>

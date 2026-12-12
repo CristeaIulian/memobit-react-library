@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 
+import { libMessages } from '../../contexts/LanguageContext/libMessages';
+import { useMessages } from '../../hooks/useLanguage';
 import { Button } from '../Button';
 import { EmptyState } from '../EmptyState';
 import { Icon } from '../Icon';
@@ -39,13 +41,16 @@ export interface FolderBrowserModalProps {
 
 export const FolderBrowserModal = ({
     isOpen,
-    title = 'Select a folder',
+    title: titleProp,
     initialPath,
     loadDirectory,
     onSelect,
     onClose,
-    selectLabel = 'Select this folder',
+    selectLabel: selectLabelProp,
 }: FolderBrowserModalProps) => {
+    const t = useMessages(libMessages);
+    const title = titleProp ?? t.folderTitle;
+    const selectLabel = selectLabelProp ?? t.folderSelect;
     const [listing, setListing] = useState<FolderBrowserListing | null>(null);
     const [isLoading, setIsLoading] = useState(false);
     const [pathInput, setPathInput] = useState('');
@@ -56,12 +61,12 @@ export const FolderBrowserModal = ({
             try {
                 setListing(await loadDirectory(path));
             } catch {
-                setListing({ current: path ?? null, parent: null, drives: [], directories: [], error: 'Unable to read directory.' });
+                setListing({ current: path ?? null, parent: null, drives: [], directories: [], error: t.folderReadFailed });
             } finally {
                 setIsLoading(false);
             }
         },
-        [loadDirectory]
+        [loadDirectory, t]
     );
 
     useEffect(() => {
@@ -103,24 +108,24 @@ export const FolderBrowserModal = ({
                 disabled: atDrives || !listing?.current,
                 onClick: () => listing?.current && onSelect(listing.current),
             }}
-            secondary={{ variant: 'default', icon: 'return', text: 'Cancel', onClick: onClose }}
+            secondary={{ variant: 'default', icon: 'return', text: t.cancel, onClick: onClose }}
         >
             <div className="folder-browser__body">
                 <div className="folder-browser__path-row">
                     <Button variant="default" size="small" icon="arrow-up" disabled={isLoading || atDrives} onClick={handleUp}>
-                        Up
+                        {t.folderUp}
                     </Button>
                     <div className={`folder-browser__path${listing?.error ? ' folder-browser__path--error' : ''}`}>
                         <InputText
                             value={pathInput}
-                            placeholder="Paste or type a folder path, then press Enter"
+                            placeholder={t.folderPathPlaceholder}
                             disabled={isLoading}
                             onChange={setPathInput}
                             onKeyDown={event => event.key === 'Enter' && handlePathSubmit()}
                         />
                     </div>
                     <Button variant="default" size="small" icon="arrow-right" disabled={isLoading} onClick={handlePathSubmit}>
-                        Go
+                        {t.folderGo}
                     </Button>
                 </div>
 
@@ -132,7 +137,7 @@ export const FolderBrowserModal = ({
                             <Loading />
                         </div>
                     ) : entries.length === 0 ? (
-                        <EmptyState icon="folder" title="No subfolders" description="This folder has no subfolders. You can still select it." />
+                        <EmptyState icon="folder" title={t.folderEmptyTitle} description={t.folderEmptyHint} />
                     ) : (
                         entries.map(entry => (
                             <button

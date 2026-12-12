@@ -1,5 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 
+import { libMessages } from '../../contexts/LanguageContext/libMessages';
+import { useMessages } from '../../hooks/useLanguage';
 import { Button } from '../Button';
 import { InputNumber } from '../InputNumber';
 import { InputText } from '../InputText';
@@ -201,7 +203,9 @@ const hslToRgb = ({ h, s, l }: HSL): RGB => {
     };
 };
 
-export const ColorPicker: React.FC<ColorPickerProps> = ({ value = '#4e79a7', onChange, swatches, swatchesLabel = 'Already in use', bare = false }) => {
+export const ColorPicker: React.FC<ColorPickerProps> = ({ value = '#4e79a7', onChange, swatches, swatchesLabel: swatchesLabelProp, bare = false }) => {
+    const t = useMessages(libMessages);
+    const swatchesLabel = swatchesLabelProp ?? t.colorInUse;
     const [mode, setMode] = useState<'hex' | 'rgb' | 'hsl'>('hex');
     // Normalised and de-duplicated here rather than at every call site: a caller handing
     // over "the colours in use" should not also have to know that #ABC, #aabbcc and

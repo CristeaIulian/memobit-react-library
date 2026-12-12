@@ -1,5 +1,7 @@
 import React, { MouseEvent } from 'react';
 
+import { libMessages } from '../../contexts/LanguageContext/libMessages';
+import { useMessages } from '../../hooks/useLanguage';
 import { Icon, IconName, IconVariant } from '../Icon';
 
 import './Button.scss';
@@ -53,6 +55,7 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
         },
         ref
     ) => {
+        const t = useMessages(libMessages);
         return (
             <button
                 ref={ref}
@@ -66,7 +69,7 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
                 {loading ? (
                     <>
                         <span className="button__spinner"></span>
-                        <span>{children || 'Loading...'}</span>
+                        <span>{children || t.loading}</span>
                     </>
                 ) : (
                     <>

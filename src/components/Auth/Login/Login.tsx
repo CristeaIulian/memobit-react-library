@@ -1,6 +1,8 @@
 import React, { type ReactElement, useEffect, useState } from 'react';
 
+import { libMessages } from '../../../contexts/LanguageContext/libMessages';
 import { useAuth } from '../../../hooks/useAuth';
+import { useMessages } from '../../../hooks/useLanguage';
 import type { MfaMethod } from '../../../types/auth.types';
 import { Button } from '../../Button';
 import { Checkbox } from '../../Checkbox';
@@ -15,6 +17,7 @@ export interface LoginProps {
 }
 
 export function Login({ redirectPath = '/' }: LoginProps): ReactElement {
+    const t = useMessages(libMessages);
     const { login, verifyMfa, config, isAuthenticated } = useAuth();
     const [step, setStep] = useState<'credentials' | 'mfa'>('credentials');
     const [username, setUsername] = useState('');
@@ -47,7 +50,7 @@ export function Login({ redirectPath = '/' }: LoginProps): ReactElement {
         setError('');
 
         if (!username || !password) {
-            setError('Username and password are required');
+            setError(t.loginRequired);
             return;
         }
 
@@ -61,7 +64,7 @@ export function Login({ redirectPath = '/' }: LoginProps): ReactElement {
             }
             // Otherwise the isAuthenticated effect redirects.
         } catch (err) {
-            setError(err instanceof Error ? err.message : 'Login failed. Please try again.');
+            setError(err instanceof Error ? err.message : t.loginFailed);
         } finally {
             setIsLoading(false);
         }
@@ -72,7 +75,7 @@ export function Login({ redirectPath = '/' }: LoginProps): ReactElement {
         setError('');
 
         if (!mfaCode.trim()) {
-            setError('Enter the verification code');
+            setError(t.loginCodeRequired);
             return;
         }
 
@@ -81,7 +84,7 @@ export function Login({ redirectPath = '/' }: LoginProps): ReactElement {
             await verifyMfa(mfaCode.trim(), trustDevice);
             // Success → isAuthenticated effect redirects.
         } catch (err) {
-            setError(err instanceof Error ? err.message : 'Verification failed. Please try again.');
+            setError(err instanceof Error ? err.message : t.loginVerifyFailed);
         } finally {
             setIsLoading(false);
         }
@@ -93,29 +96,39 @@ export function Login({ redirectPath = '/' }: LoginProps): ReactElement {
         setError('');
     };
 
-    const mfaHint =
-        mfaMethod === 'email'
-            ? 'Enter the code we emailed you. You can also use a recovery code.'
-            : 'Enter the code from your authenticator app. You can also use a recovery code.';
+    const mfaHint = mfaMethod === 'email' ? t.loginEmailHint : t.loginAppHint;
 
     return (
         <>
             <div className="LoginPage">
                 <div className="LoginPage__card">
-                    <h1 className="LoginPage__title">{config.appName || 'Login'}</h1>
+                    <h1 className="LoginPage__title">{config.appName || t.loginTitle}</h1>
 
                     {step === 'credentials' ? (
                         <form onSubmit={handleSubmit} className="LoginPage__form">
-                            <InputText placeholder="Username" value={username} onChange={value => setUsername(value)} required autoFocus disabled={isLoading} />
+                            <InputText
+                                placeholder={t.loginUsername}
+                                value={username}
+                                onChange={value => setUsername(value)}
+                                required
+                                autoFocus
+                                disabled={isLoading}
+                            />
 
-                            <InputPassword placeholder="Password" value={password} onChange={value => setPassword(value)} required disabled={isLoading} />
+                            <InputPassword
+                                placeholder={t.loginPassword}
+                                value={password}
+                                onChange={value => setPassword(value)}
+                                required
+                                disabled={isLoading}
+                            />
 
-                            <Checkbox checked={rememberMe} onChange={checked => setRememberMe(checked)} label="Keep me logged in" disabled={isLoading} />
+                            <Checkbox checked={rememberMe} onChange={checked => setRememberMe(checked)} label={t.loginRemember} disabled={isLoading} />
 
                             {error && <div className="LoginPage__error">{error}</div>}
 
                             <Button type="submit" variant="info" icon="key" loading={isLoading} fullWidth>
-                                Sign In
+                                {t.loginSignIn}
                             </Button>
                         </form>
                     ) : (
@@ -123,7 +136,7 @@ export function Login({ redirectPath = '/' }: LoginProps): ReactElement {
                             <p className="LoginPage__hint">{mfaHint}</p>
 
                             <InputText
-                                placeholder="Verification code"
+                                placeholder={t.loginCode}
                                 value={mfaCode}
                                 onChange={value => setMfaCode(value)}
                                 required
@@ -131,29 +144,22 @@ export function Login({ redirectPath = '/' }: LoginProps): ReactElement {
                                 disabled={isLoading}
                             />
 
-                            <Checkbox
-                                checked={trustDevice}
-                                onChange={checked => setTrustDevice(checked)}
-                                label="Trust this device for 90 days"
-                                disabled={isLoading}
-                            />
+                            <Checkbox checked={trustDevice} onChange={checked => setTrustDevice(checked)} label={t.loginTrustDevice} disabled={isLoading} />
 
                             {error && <div className="LoginPage__error">{error}</div>}
 
                             <Button type="submit" variant="info" icon="key" loading={isLoading} fullWidth>
-                                Verify
+                                {t.loginVerify}
                             </Button>
 
                             <Button type="button" variant="default" icon="clear" disabled={isLoading} fullWidth onClick={backToCredentials}>
-                                Back
+                                {t.back}
                             </Button>
                         </form>
                     )}
                 </div>
             </div>
-            {showSessionExpiredToast && (
-                <Toast message="Your session has expired. Please log in again." type="warning" onClose={() => setShowSessionExpiredToast(false)} />
-            )}
+            {showSessionExpiredToast && <Toast message={t.loginSessionExpired} type="warning" onClose={() => setShowSessionExpiredToast(false)} />}
         </>
     );
 }

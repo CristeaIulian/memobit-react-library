@@ -5,8 +5,10 @@ import { WatchLinkModal } from '../components/Auth/WatchLinkModal';
 import { DevSyncModal } from '../components/DevSyncModal';
 import type { MenuHamburgerItem } from '../components/MenuHamburger';
 import { ThemeSettings } from '../components/ThemeSettings';
+import { libMessages } from '../contexts/LanguageContext/libMessages';
 
 import { useAuth } from './useAuth';
+import { useMessages } from './useLanguage';
 
 interface AccountMenuModalProps {
     isOpen: boolean;
@@ -45,9 +47,10 @@ export const useAccountMenu = ({
     mfaModal: MfaModal,
     watchLink = false,
     devSync = false,
-    themeLabel = 'Theme',
+    themeLabel,
     loginPath = '/login',
 }: UseAccountMenuOptions): UseAccountMenuReturn => {
+    const t = useMessages(libMessages);
     const { user, logout } = useAuth();
     const [isThemeOpen, setIsThemeOpen] = useState(false);
     const [isChangePasswordOpen, setIsChangePasswordOpen] = useState(false);
@@ -62,20 +65,24 @@ export const useAccountMenu = ({
         window.location.href = loginPath;
     };
 
-    const themeItem: MenuHamburgerItem = { label: themeLabel, icon: 'theme-picker', onClick: () => setIsThemeOpen(true), isActive: false, separator: true };
+    const themeItem: MenuHamburgerItem = {
+        label: themeLabel ?? t.accountTheme,
+        icon: 'theme-picker',
+        onClick: () => setIsThemeOpen(true),
+        isActive: false,
+        separator: true,
+    };
 
     const accountItems: MenuHamburgerItem[] = [
-        { label: 'Change Password', icon: 'lock', onClick: () => setIsChangePasswordOpen(true), isActive: false },
-        ...(MfaModal
-            ? [{ label: 'Two-factor Authentication', icon: 'key', onClick: () => setIsMfaOpen(true), isActive: false } satisfies MenuHamburgerItem]
-            : []),
+        { label: t.accountChangePassword, icon: 'lock', onClick: () => setIsChangePasswordOpen(true), isActive: false },
+        ...(MfaModal ? [{ label: t.accountTwoFactor, icon: 'key', onClick: () => setIsMfaOpen(true), isActive: false } satisfies MenuHamburgerItem] : []),
         ...(showWatchLink
-            ? [{ label: 'Link a watch', icon: 'link', onClick: () => setIsWatchLinkOpen(true), isActive: false } satisfies MenuHamburgerItem]
+            ? [{ label: t.accountLinkWatch, icon: 'link', onClick: () => setIsWatchLinkOpen(true), isActive: false } satisfies MenuHamburgerItem]
             : []),
         ...(showDevSync
-            ? [{ label: 'Pull prod data', icon: 'synchronize', onClick: () => setIsDevSyncOpen(true), isActive: false } satisfies MenuHamburgerItem]
+            ? [{ label: t.accountPullProd, icon: 'synchronize', onClick: () => setIsDevSyncOpen(true), isActive: false } satisfies MenuHamburgerItem]
             : []),
-        { label: `Logout ${user?.username ?? ''}`.trim(), icon: 'logout', onClick: handleLogout, isActive: false },
+        { label: t.accountLogout(user?.username ?? ''), icon: 'logout', onClick: handleLogout, isActive: false },
     ];
 
     const modals = (

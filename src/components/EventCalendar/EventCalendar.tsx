@@ -1,6 +1,9 @@
 import { useCallback, useMemo, useState } from 'react';
 
-import { addDays, addMonths } from '../../helpers/Datetime';
+import type { Language } from '../../contexts/LanguageContext';
+import { libMessages } from '../../contexts/LanguageContext/libMessages';
+import { addDays, addMonths, formatDate } from '../../helpers/Datetime';
+import { useLanguage, useMessages } from '../../hooks/useLanguage';
 import { useSwipe } from '../../hooks/useSwipe';
 import { Button } from '../Button';
 import { DayAgenda } from '../DayAgenda';
@@ -15,36 +18,27 @@ import { EventCalendarYear } from './EventCalendar.Year';
 
 import './EventCalendar.scss';
 
-// Widest first, so the toggle reads as zooming in from left to right.
-const VIEW_STATES = [
-    { key: 'year', label: 'Year', icon: 'calendar-year' as const },
-    { key: 'month', label: 'Month', icon: 'calendar-month' as const },
-    { key: 'week', label: 'Week', icon: 'calendar-week' as const },
-];
-
-const formatMonthTitle = (date: Date): string => date.toLocaleDateString(undefined, { month: 'long', year: 'numeric' });
-
-const shortMonth = (date: Date): string => date.toLocaleDateString(undefined, { month: 'short' });
+const shortMonth = (date: Date, language: Language): string => formatDate(date, 'MMM', language);
 
 /**
  * Composed by hand rather than through `toLocaleDateString`: asking Intl for a
  * partial field set such as day + year (no month) yields a fallback like
  * "2026 (day: 19)" instead of dropping the missing field.
  */
-const formatWeekTitle = (date: Date, firstDayOfWeek: 0 | 1): string => {
+const formatWeekTitle = (date: Date, firstDayOfWeek: 0 | 1, language: Language): string => {
     const days = getWeekDays(date, firstDayOfWeek);
     const start = days[0];
     const end = days[days.length - 1];
 
     if (start.getFullYear() !== end.getFullYear()) {
-        return `${start.getDate()} ${shortMonth(start)} ${start.getFullYear()} – ${end.getDate()} ${shortMonth(end)} ${end.getFullYear()}`;
+        return `${start.getDate()} ${shortMonth(start, language)} ${start.getFullYear()} – ${end.getDate()} ${shortMonth(end, language)} ${end.getFullYear()}`;
     }
 
     if (start.getMonth() !== end.getMonth()) {
-        return `${start.getDate()} ${shortMonth(start)} – ${end.getDate()} ${shortMonth(end)} ${end.getFullYear()}`;
+        return `${start.getDate()} ${shortMonth(start, language)} – ${end.getDate()} ${shortMonth(end, language)} ${end.getFullYear()}`;
     }
 
-    return `${start.getDate()} – ${end.getDate()} ${shortMonth(end)} ${end.getFullYear()}`;
+    return `${start.getDate()} – ${end.getDate()} ${shortMonth(end, language)} ${end.getFullYear()}`;
 };
 
 export function EventCalendar<T>({
@@ -73,6 +67,17 @@ export function EventCalendar<T>({
     swipeNavigation = true,
     view,
 }: EventCalendarProps<T>) {
+    const t = useMessages(libMessages);
+    const { language } = useLanguage();
+    // Widest first, so the toggle reads as zooming in from left to right.
+    const viewStates = useMemo(
+        () => [
+            { key: 'year', label: t.calendarYear, icon: 'calendar-year' as const },
+            { key: 'month', label: t.calendarMonth, icon: 'calendar-month' as const },
+            { key: 'week', label: t.calendarWeek, icon: 'calendar-week' as const },
+        ],
+        [t]
+    );
     const [internalDate, setInternalDate] = useState<Date>(() => startOfDay(date ?? new Date()));
     const [internalView, setInternalView] = useState<EventCalendarView>(view ?? 'month');
     const [dragging, setDragging] = useState<CalendarEvent<T> | null>(null);
@@ -160,8 +165,10 @@ export function EventCalendar<T>({
         if (activeView === 'year') {
             return String(activeDate.getFullYear());
         }
-        return activeView === 'month' ? formatMonthTitle(activeDate) : formatWeekTitle(activeDate, firstDayOfWeek);
-    }, [activeDate, activeView, firstDayOfWeek]);
+        return activeView === 'month'
+            ? `${t.monthNames[activeDate.getMonth()]} ${activeDate.getFullYear()}`
+            : formatWeekTitle(activeDate, firstDayOfWeek, language);
+    }, [activeDate, activeView, firstDayOfWeek, language, t]);
 
     // A month's name in the year view zooms into it.
     const openMonth = useCallback(
@@ -196,13 +203,13 @@ export function EventCalendar<T>({
             {showHeader && (
                 <div className="event-calendar__header">
                     <div className="event-calendar__nav">
-                        <Tooltip title="Previous">
+                        <Tooltip title={t.calendarPrevious}>
                             <Button icon="arrow-left" onClick={() => step(-1)} size="small" variant="plain" />
                         </Tooltip>
                         <Button onClick={() => changeDate(startOfDay(new Date()))} size="small">
-                            Today
+                            {t.today}
                         </Button>
-                        <Tooltip title="Next">
+                        <Tooltip title={t.calendarNext}>
                             <Button icon="arrow-right" onClick={() => step(1)} size="small" variant="plain" />
                         </Tooltip>
                     </div>
@@ -211,7 +218,7 @@ export function EventCalendar<T>({
 
                     {headerExtra && <div className="event-calendar__header-extra">{headerExtra}</div>}
 
-                    <ToggleButtons onToggleChange={value => changeView(value as EventCalendarView)} size="small" state={activeView} states={VIEW_STATES} />
+                    <ToggleButtons onToggleChange={value => changeView(value as EventCalendarView)} size="small" state={activeView} states={viewStates} />
                 </div>
             )}
 

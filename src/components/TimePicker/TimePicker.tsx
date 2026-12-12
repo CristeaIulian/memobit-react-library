@@ -1,7 +1,10 @@
 import React, { useState } from 'react';
 
+import { libMessages } from '../../contexts/LanguageContext/libMessages';
+import { useMessages } from '../../hooks/useLanguage';
 import { AnalogClock, AnalogClockMode, TimeValue } from '../AnalogClock';
 import { Icon } from '../Icon';
+import { Tooltip } from '../Tooltip';
 
 import { TimeSpinner } from './TimeSpinner';
 
@@ -27,13 +30,15 @@ export const TimePicker: React.FC<TimePickerProps> = ({
     collapsibleClock = true,
     disabled = false,
     format = '24h',
-    label = 'Time',
+    label: labelProp,
     minuteStep = 1,
     onChange,
     value,
     withClock = false,
     withSeconds = false,
 }: TimePickerProps) => {
+    const t = useMessages(libMessages);
+    const label = labelProp ?? t.timeLabel;
     const [mode, setMode] = useState<AnalogClockMode>('hours');
     const [isClockOpen, setIsClockOpen] = useState(true);
 
@@ -62,15 +67,16 @@ export const TimePicker: React.FC<TimePickerProps> = ({
                 <div className="time-picker__header">
                     {label && <span className="time-picker__label">{label}</span>}
                     {showToggle && (
-                        <button
-                            className={`time-picker__clock-toggle${isClockOpen ? ' time-picker__clock-toggle--active' : ''}`}
-                            disabled={disabled}
-                            onClick={() => setIsClockOpen(!isClockOpen)}
-                            title={isClockOpen ? 'Hide clock' : 'Pick on a clock'}
-                            type="button"
-                        >
-                            <Icon name="time" />
-                        </button>
+                        <Tooltip title={isClockOpen ? t.timeHideClock : t.timePickClock}>
+                            <button
+                                className={`time-picker__clock-toggle${isClockOpen ? ' time-picker__clock-toggle--active' : ''}`}
+                                disabled={disabled}
+                                onClick={() => setIsClockOpen(!isClockOpen)}
+                                type="button"
+                            >
+                                <Icon name="time" />
+                            </button>
+                        </Tooltip>
                     )}
                 </div>
             )}
@@ -83,7 +89,7 @@ export const TimePicker: React.FC<TimePickerProps> = ({
                     min={format === '12h' ? 1 : 0}
                     onChange={handleHoursChange}
                     onFocus={() => setMode('hours')}
-                    title="Hours"
+                    title={t.timeHours}
                     value={format === '12h' ? value.hours % 12 || 12 : value.hours}
                 />
                 <span className="time-picker__separator">:</span>
@@ -95,7 +101,7 @@ export const TimePicker: React.FC<TimePickerProps> = ({
                     onChange={minutes => onChange({ ...value, minutes })}
                     onFocus={() => setMode('minutes')}
                     step={minuteStep}
-                    title="Minutes"
+                    title={t.timeMinutes}
                     value={value.minutes}
                 />
                 {withSeconds && (
@@ -108,7 +114,7 @@ export const TimePicker: React.FC<TimePickerProps> = ({
                             min={0}
                             onChange={seconds => onChange({ ...value, seconds })}
                             onFocus={() => setMode('seconds')}
-                            title="Seconds"
+                            title={t.timeSeconds}
                             value={value.seconds}
                         />
                     </>

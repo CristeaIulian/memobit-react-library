@@ -1,5 +1,7 @@
 import { FC, KeyboardEvent, MouseEvent, ReactNode } from 'react';
 
+import { libMessages } from '../../contexts/LanguageContext/libMessages';
+import { useMessages } from '../../hooks/useLanguage';
 import { Tooltip } from '../Tooltip';
 
 import './Badge.scss';
@@ -28,6 +30,7 @@ export const Badge: FC<BadgeProps> = ({
     onClick,
     onClear,
 }: BadgeProps) => {
+    const t = useMessages(libMessages);
     const activeClass = isActive !== undefined ? (isActive ? 'badge--active' : 'badge--inactive') : '';
     const clickableClass = onClick ? 'badge--clickable' : '';
     const variantClass = customColor ? 'badge-variant--custom' : `badge-variant--${variant}`;
@@ -52,7 +55,7 @@ export const Badge: FC<BadgeProps> = ({
         >
             {children}
             {onClear && (
-                <Tooltip title="Remove">
+                <Tooltip title={t.remove}>
                     <button
                         className="badge__clear"
                         onClick={e => {

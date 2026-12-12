@@ -1,5 +1,7 @@
 import React from 'react';
 
+import { libMessages } from '../../contexts/LanguageContext/libMessages';
+import { useMessages } from '../../hooks/useLanguage';
 import { Icon } from '../Icon';
 
 import './TourHud.scss';
@@ -26,6 +28,7 @@ export interface TourHudProps {
 
 /** Floating heads-up display for step-through ("history mode") navigation. */
 export const TourHud: React.FC<TourHudProps> = ({ label, stepLabel, index, total, title, note, onPrev, onNext, onExit, width, className = '' }) => {
+    const t = useMessages(libMessages);
     const widthStyle =
         width === undefined
             ? undefined
@@ -33,7 +36,7 @@ export const TourHud: React.FC<TourHudProps> = ({ label, stepLabel, index, total
                   '--tour-hud-width': typeof width === 'number' ? `${width}px` : width,
               } as React.CSSProperties);
     const classNames = ['tour-hud', width !== undefined && 'tour-hud--fixed-width', className].filter(Boolean).join(' ');
-    const contextParts = [label, `Stop ${index + 1} / ${total}`, stepLabel].filter(Boolean);
+    const contextParts = [label, t.tourStop(index + 1, total), stepLabel].filter(Boolean);
 
     return (
         <div className={classNames} style={widthStyle}>
@@ -45,14 +48,14 @@ export const TourHud: React.FC<TourHudProps> = ({ label, stepLabel, index, total
             <div className="tour-hud__controls">
                 <button type="button" className="tour-hud__btn" disabled={index === 0} onClick={onPrev}>
                     <Icon name="arrow-left" size="sm" />
-                    Prev
+                    {t.tourPrev}
                 </button>
                 <button type="button" className="tour-hud__btn" disabled={index >= total - 1} onClick={onNext}>
-                    Next
+                    {t.wizardNext}
                     <Icon name="arrow-right" size="sm" />
                 </button>
                 <button type="button" className="tour-hud__btn" onClick={onExit}>
-                    Exit
+                    {t.tourExit}
                 </button>
             </div>
         </div>

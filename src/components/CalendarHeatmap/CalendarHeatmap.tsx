@@ -1,5 +1,9 @@
 import { FC, Fragment } from 'react';
 
+import { libMessages } from '../../contexts/LanguageContext/libMessages';
+import { formatDate } from '../../helpers/Datetime';
+import { useLanguage, useMessages } from '../../hooks/useLanguage';
+
 import './CalendarHeatmap.scss';
 
 export interface CalendarHeatmapDataPoint {
@@ -14,8 +18,6 @@ export interface CalendarHeatmapProps {
     colorFn?: (count: number) => string;
     countLabel?: string;
 }
-
-const DAY_LABELS = ['Mon', '', 'Wed', '', 'Fri', '', ''];
 
 const defaultColorFn = (count: number): string => {
     if (count === 0) return 'var(--card-background-accent-color)';
@@ -37,7 +39,12 @@ interface HeatmapCell {
     count: number;
 }
 
-export const CalendarHeatmap: FC<CalendarHeatmapProps> = ({ data, startDate, endDate, colorFn = defaultColorFn, countLabel = 'event' }) => {
+export const CalendarHeatmap: FC<CalendarHeatmapProps> = ({ data, startDate, endDate, colorFn = defaultColorFn, countLabel }) => {
+    const t = useMessages(libMessages);
+    const { language } = useLanguage();
+    // Monday-first rows, labelled every other day. dayNamesShort starts on Sunday.
+    const dayLabels = [t.dayNamesShort[1], '', t.dayNamesShort[3], '', t.dayNamesShort[5], '', ''];
+    const describeCount = (count: number): string => (countLabel ? `${count} ${countLabel}${count !== 1 ? 's' : ''}` : t.heatmapEvents(count));
     const rangeEnd = new Date(endDate ?? new Date());
     rangeEnd.setHours(0, 0, 0, 0);
 
@@ -61,7 +68,7 @@ export const CalendarHeatmap: FC<CalendarHeatmapProps> = ({ data, startDate, end
                 const dateStr = toLocalDateStr(current);
                 week.push({
                     dateStr,
-                    displayDate: current.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }),
+                    displayDate: formatDate(current, 'DD MMM', language),
                     count: countByDate.get(dateStr) ?? 0,
                 });
             }
@@ -74,7 +81,7 @@ export const CalendarHeatmap: FC<CalendarHeatmapProps> = ({ data, startDate, end
         const firstCell = week.find(c => c !== null);
         if (!firstCell) return null;
         const d = new Date(firstCell.dateStr + 'T00:00:00');
-        return d.getDate() <= 7 ? d.toLocaleDateString('en-US', { month: 'short' }) : null;
+        return d.getDate() <= 7 ? formatDate(d, 'MMM', language) : null;
     });
 
     return (
@@ -87,7 +94,7 @@ export const CalendarHeatmap: FC<CalendarHeatmapProps> = ({ data, startDate, end
                     </div>
                 ))}
             </div>
-            {DAY_LABELS.map((dayLabel, dayIdx) => (
+            {dayLabels.map((dayLabel, dayIdx) => (
                 <Fragment key={dayIdx}>
                     <div className="calendar-heatmap__row">
                         <div className="calendar-heatmap__day-label">{dayLabel}</div>
@@ -98,7 +105,7 @@ export const CalendarHeatmap: FC<CalendarHeatmapProps> = ({ data, startDate, end
                                     key={weekIdx}
                                     className="calendar-heatmap__cell"
                                     style={{ background: cell ? colorFn(cell.count) : 'transparent' }}
-                                    title={cell ? `${cell.displayDate}: ${cell.count} ${countLabel}${cell.count !== 1 ? 's' : ''}` : undefined}
+                                    title={cell ? `${cell.displayDate}: ${describeCount(cell.count)}` : undefined}
                                 />
                             );
                         })}
@@ -106,11 +113,11 @@ export const CalendarHeatmap: FC<CalendarHeatmapProps> = ({ data, startDate, end
                 </Fragment>
             ))}
             <div className="calendar-heatmap__legend">
-                <span>Less</span>
+                <span>{t.heatmapLess}</span>
                 {([0, 1, 2, 4] as const).map(count => (
                     <div key={count} className="calendar-heatmap__legend-cell" style={{ background: colorFn(count) }} />
                 ))}
-                <span>More</span>
+                <span>{t.heatmapMore}</span>
             </div>
         </div>
     );

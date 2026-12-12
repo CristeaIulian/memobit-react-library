@@ -1,6 +1,8 @@
 import { CSSProperties, useMemo, useState } from 'react';
 
+import { libMessages } from '../../contexts/LanguageContext/libMessages';
 import { addDays, formatDate, getMonthMatrix, isSameDay } from '../../helpers/Datetime';
+import { useLanguage, useMessages } from '../../hooks/useLanguage';
 import { Button } from '../Button';
 import { Popover } from '../Popover';
 
@@ -45,6 +47,8 @@ export function EventCalendarYear<T>({
     onOpenDay,
     onOpenMonth,
 }: EventCalendarYearProps<T>) {
+    const t = useMessages(libMessages);
+    const { language } = useLanguage();
     const [openDay, setOpenDay] = useState<{ day: Date; anchor: HTMLElement } | null>(null);
     const year = date.getFullYear();
 
@@ -75,7 +79,7 @@ export function EventCalendarYear<T>({
         [firstDayOfWeek, year]
     );
 
-    const weekdayNames = useMemo(() => months[0].weeks[0].map(day => day.toLocaleDateString(undefined, { weekday: 'narrow' })), [months]);
+    const weekdayNames = useMemo(() => months[0].weeks[0].map(day => t.dayNamesShort[day.getDay()].charAt(0)), [months, t]);
 
     const openDayEvents = openDay ? (eventsByDay.get(dayKey(openDay.day)) ?? []) : [];
     const closePopover = () => setOpenDay(null);
@@ -86,7 +90,7 @@ export function EventCalendarYear<T>({
                 {months.map(({ month, weeks }) => (
                     <section className="event-calendar__year-month" key={month}>
                         <button className="event-calendar__year-month-title" onClick={() => onOpenMonth(new Date(year, month, 1))} type="button">
-                            {new Date(year, month, 1).toLocaleDateString(undefined, { month: 'long' })}
+                            {t.monthNames[month]}
                         </button>
 
                         <div className="event-calendar__year-weekdays">
@@ -157,7 +161,7 @@ export function EventCalendarYear<T>({
                     <div className="event-calendar__year-popover">
                         <div className="event-calendar__year-popover-head">
                             <span className="event-calendar__year-popover-date">
-                                {openDay.day.toLocaleDateString(undefined, { weekday: 'long' })}, {formatDate(openDay.day, 'DD MMM YYYY')}
+                                {t.dayNamesLong[openDay.day.getDay()]}, {formatDate(openDay.day, 'DD MMM YYYY', language)}
                             </span>
                             {onOpenDay && (
                                 <Button
@@ -168,7 +172,7 @@ export function EventCalendarYear<T>({
                                     size="small"
                                     variant="plain"
                                 >
-                                    Open day
+                                    {t.calendarOpenDay}
                                 </Button>
                             )}
                         </div>

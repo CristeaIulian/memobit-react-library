@@ -1,6 +1,8 @@
 import { ReactNode, useEffect, useMemo, useRef } from 'react';
 
+import { libMessages } from '../../contexts/LanguageContext/libMessages';
 import { addDays, formatDate } from '../../helpers/Datetime';
+import { useLanguage, useMessages } from '../../hooks/useLanguage';
 import { useSwipe } from '../../hooks/useSwipe';
 import { Drawer, type DrawerPosition } from '../Drawer';
 import { EventCalendarChip } from '../EventCalendar/EventCalendar.Chip';
@@ -80,7 +82,7 @@ export function DayAgenda<T>({
     dayEndHour = 24,
     dayStartHour = 0,
     defaultDurationMinutes = 30,
-    emptyLabel = 'Nothing scheduled',
+    emptyLabel: emptyLabelProp,
     events,
     hourHeight = 44,
     isOpen,
@@ -92,6 +94,9 @@ export function DayAgenda<T>({
     renderEvent,
     width = 'min(480px, 100vw)',
 }: DayAgendaProps<T>) {
+    const t = useMessages(libMessages);
+    const { language } = useLanguage();
+    const emptyLabel = emptyLabelProp ?? t.agendaEmpty;
     const bodyRef = useRef<HTMLDivElement>(null);
 
     const bucket = useMemo(() => bucketEventsByDay(events, [startOfDay(date)])[0], [date, events]);
@@ -144,17 +149,17 @@ export function DayAgenda<T>({
             onClose={onClose}
             position={position}
             showOverlay
-            title={formatDate(date, 'DD MMM YYYY')}
+            title={formatDate(date, 'DD MMM YYYY', language)}
             width={width}
         >
             <div className="day-agenda__weekday">
-                <span>{date.toLocaleDateString(undefined, { weekday: 'long' })}</span>
+                <span>{t.dayNamesLong[date.getDay()]}</span>
                 {bucket.allDay.length === 0 && bucket.timed.length === 0 && <span className="day-agenda__empty">{emptyLabel}</span>}
             </div>
 
             {bucket.allDay.length > 0 && (
                 <div className="day-agenda__all-day">
-                    <div className="day-agenda__gutter-label">All day</div>
+                    <div className="day-agenda__gutter-label">{t.allDay}</div>
                     <div className="day-agenda__all-day-cell">
                         {bucket.allDay.map(event => (
                             <EventCalendarChip

@@ -2,6 +2,8 @@ import { Component, ErrorInfo, ReactNode } from 'react';
 
 import { logger } from '@memobit/core';
 
+import { libMessages } from '../../contexts/LanguageContext/libMessages';
+import { useMessages } from '../../hooks/useLanguage';
 import { EmptyState } from '../EmptyState';
 
 import './ErrorBoundary.scss';
@@ -28,6 +30,32 @@ export interface ErrorBoundaryProps {
 interface ErrorBoundaryState {
     error: Error | null;
 }
+
+interface ErrorFallbackProps {
+    error: Error;
+    title?: string;
+    resetLabel?: string;
+    onReset: () => void;
+}
+
+// A function component, so the fallback can read the language from context.
+const ErrorFallback = ({ error, title, resetLabel, onReset }: ErrorFallbackProps): ReactNode => {
+    const t = useMessages(libMessages);
+    return (
+        <div className="error-boundary">
+            <EmptyState
+                icon="warning"
+                title={title ?? t.errorTitle}
+                description={error.message || t.errorDescription}
+                primary={{
+                    text: resetLabel ?? t.errorRetry,
+                    variant: 'info',
+                    onClick: onReset,
+                }}
+            />
+        </div>
+    );
+};
 
 export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundaryState> {
     state: ErrorBoundaryState = { error: null };
@@ -57,19 +85,6 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
             return fallback(error, this.reset);
         }
 
-        return (
-            <div className="error-boundary">
-                <EmptyState
-                    icon="warning"
-                    title={title ?? 'Something went wrong'}
-                    description={error.message || 'An unexpected error occurred.'}
-                    primary={{
-                        text: resetLabel ?? 'Try again',
-                        variant: 'info',
-                        onClick: this.reset,
-                    }}
-                />
-            </div>
-        );
+        return <ErrorFallback error={error} title={title} resetLabel={resetLabel} onReset={this.reset} />;
     }
 }

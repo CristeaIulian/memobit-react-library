@@ -1,6 +1,7 @@
 import { FC, useCallback, useState } from 'react';
 
 import { libMessages } from '../../contexts/LanguageContext/libMessages';
+import { useHideOnScrollDown } from '../../hooks/useHideOnScrollDown';
 import { useMessages } from '../../hooks/useLanguage';
 import { Button } from '../Button';
 import { Icon } from '../Icon';
@@ -41,6 +42,8 @@ export const WorkbenchPhone: FC<PageShellProps> = props => {
     const { primaryAction, actions, dialog } = useConfirmedActions(props.primaryAction, props.actions ?? []);
     const frame = useAppFrame();
     const [sheet, setSheet] = useState<PhoneSheet>(null);
+    // The floating action steps aside while the list scrolls down, so it never sits over a row's buttons
+    const fabHidden = useHideOnScrollDown(Boolean(primaryAction));
     const closeSheet = useCallback(() => setSheet(null), []);
     const activeCount = countActiveFilters(filters, values);
     const showLabel = getResultLabel(props, t);
@@ -107,7 +110,12 @@ export const WorkbenchPhone: FC<PageShellProps> = props => {
             {footer && <div className="page-shell__footer">{footer}</div>}
 
             {primaryAction && (
-                <button type="button" className="page-shell__fab" disabled={primaryAction.disabled} onClick={primaryAction.onClick}>
+                <button
+                    type="button"
+                    className={`page-shell__fab${fabHidden ? ' page-shell__fab--hidden' : ''}`}
+                    disabled={primaryAction.disabled}
+                    onClick={primaryAction.onClick}
+                >
                     <Icon name={primaryAction.icon ?? 'plus'} size="lg" />
                 </button>
             )}

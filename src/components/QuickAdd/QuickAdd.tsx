@@ -1,5 +1,7 @@
 import React, { useEffect, useState } from 'react';
 
+import { libMessages } from '../../contexts/LanguageContext/libMessages';
+import { useMessages } from '../../hooks/useLanguage';
 import { IconName } from '../Icon';
 import { InputText } from '../InputText';
 import { Modal } from '../Modal';
@@ -18,6 +20,7 @@ interface QuickAddProps {
 }
 
 export const QuickAdd: React.FC<QuickAddProps> = ({ isOpen = false, onClose, placeholder, title, onSave, titleIcon, value = '', usePortal = false }) => {
+    const t = useMessages(libMessages);
     const [currentValue, setCurrentValue] = useState<string | undefined>(value);
     const [isSaving, setIsSaving] = useState<boolean>(false);
 
@@ -56,8 +59,8 @@ export const QuickAdd: React.FC<QuickAddProps> = ({ isOpen = false, onClose, pla
                 size="small"
                 onClose={onClose}
                 onOverlayClick={onClose}
-                secondary={{ text: 'Cancel', variant: 'default', disabled: isSaving, onClick: onClose }}
-                primary={{ text: isSaving ? 'Saving...' : 'Save', variant: 'success', disabled: isSaving, onClick: handleSave }}
+                secondary={{ text: t.cancel, variant: 'default', disabled: isSaving, onClick: onClose }}
+                primary={{ text: isSaving ? t.saving : t.save, variant: 'success', disabled: isSaving, onClick: handleSave }}
                 usePortal={usePortal}
             >
                 <div className="quick-add-input">

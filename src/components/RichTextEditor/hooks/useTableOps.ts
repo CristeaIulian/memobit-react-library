@@ -6,6 +6,9 @@ interface UseTableOpsArgs {
     editorRef: MutableRefObject<HTMLDivElement | null>;
     snapshotForUndo: () => void;
     emitChange: () => void;
+    // Placeholder text for new cells, in the page's language.
+    cellText: string;
+    headerText: string;
 }
 
 export interface TableToolbarPos {
@@ -13,7 +16,7 @@ export interface TableToolbarPos {
     left: number;
 }
 
-export const useTableOps = ({ editorRef, snapshotForUndo, emitChange }: UseTableOpsArgs) => {
+export const useTableOps = ({ editorRef, snapshotForUndo, emitChange, cellText, headerText }: UseTableOpsArgs) => {
     const [activeTable, setActiveTable] = useState<HTMLTableElement | null>(null);
     const [tableToolbarPos, setTableToolbarPos] = useState<TableToolbarPos | null>(null);
 
@@ -60,10 +63,10 @@ export const useTableOps = ({ editorRef, snapshotForUndo, emitChange }: UseTable
         const refRow = caretRow ?? tbody.querySelector('tr:last-child');
         if (!refRow) return;
         const colCount = refRow.querySelectorAll('td,th').length;
-        tbody.insertBefore(makeTableRow(colCount), refRow.nextSibling);
+        tbody.insertBefore(makeTableRow(colCount, cellText), refRow.nextSibling);
         emitChange();
         showTableToolbar(activeTable);
-    }, [activeTable, snapshotForUndo, getCaretCell, emitChange, showTableToolbar]);
+    }, [activeTable, snapshotForUndo, getCaretCell, emitChange, showTableToolbar, cellText]);
 
     const addRowAbove = useCallback(() => {
         if (!activeTable) return;
@@ -74,10 +77,10 @@ export const useTableOps = ({ editorRef, snapshotForUndo, emitChange }: UseTable
         const refRow = caretRow ?? tbody.querySelector('tr:first-child');
         if (!refRow) return;
         const colCount = refRow.querySelectorAll('td,th').length;
-        tbody.insertBefore(makeTableRow(colCount), refRow);
+        tbody.insertBefore(makeTableRow(colCount, cellText), refRow);
         emitChange();
         showTableToolbar(activeTable);
-    }, [activeTable, snapshotForUndo, getCaretCell, emitChange, showTableToolbar]);
+    }, [activeTable, snapshotForUndo, getCaretCell, emitChange, showTableToolbar, cellText]);
 
     const removeRow = useCallback(() => {
         if (!activeTable) return;
@@ -101,7 +104,7 @@ export const useTableOps = ({ editorRef, snapshotForUndo, emitChange }: UseTable
             const isHeader = rowIndex === 0 && row.closest('thead') !== null;
             const cell = document.createElement(isHeader ? 'th' : 'td');
             cell.setAttribute('contenteditable', 'true');
-            cell.textContent = isHeader ? 'Header' : 'Cell';
+            cell.textContent = isHeader ? headerText : cellText;
             const cells = row.querySelectorAll('td,th');
             const refIdx = caretIndex >= 0 ? caretIndex : cells.length - 1;
             const after = cells[refIdx];
@@ -109,7 +112,7 @@ export const useTableOps = ({ editorRef, snapshotForUndo, emitChange }: UseTable
         });
         emitChange();
         showTableToolbar(activeTable);
-    }, [activeTable, snapshotForUndo, getCaretCell, emitChange, showTableToolbar]);
+    }, [activeTable, snapshotForUndo, getCaretCell, emitChange, showTableToolbar, cellText, headerText]);
 
     const addColumnLeft = useCallback(() => {
         if (!activeTable) return;
@@ -120,14 +123,14 @@ export const useTableOps = ({ editorRef, snapshotForUndo, emitChange }: UseTable
             const isHeader = rowIndex === 0 && row.closest('thead') !== null;
             const cell = document.createElement(isHeader ? 'th' : 'td');
             cell.setAttribute('contenteditable', 'true');
-            cell.textContent = isHeader ? 'Header' : 'Cell';
+            cell.textContent = isHeader ? headerText : cellText;
             const cells = row.querySelectorAll('td,th');
             const before = cells[caretIndex] ?? row.firstChild;
             row.insertBefore(cell, before);
         });
         emitChange();
         showTableToolbar(activeTable);
-    }, [activeTable, snapshotForUndo, getCaretCell, emitChange, showTableToolbar]);
+    }, [activeTable, snapshotForUndo, getCaretCell, emitChange, showTableToolbar, cellText, headerText]);
 
     const removeColumn = useCallback(() => {
         if (!activeTable) return;

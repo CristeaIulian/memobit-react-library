@@ -1,5 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 
+import { libMessages } from '../../contexts/LanguageContext/libMessages';
+import { useMessages } from '../../hooks/useLanguage';
 import { Icon } from '../Icon';
 import { Tooltip } from '../Tooltip';
 
@@ -31,6 +33,7 @@ interface ToastProviderProps {
 
 // ContextToast Component for individual notifications
 const ContextToast = ({ id, message, type = 'info', action, onClose, showDismissButton = true, timeout = 2000 }: ToastProps) => {
+    const t = useMessages(libMessages);
     useEffect(() => {
         const timer = setTimeout(() => {
             onClose(id);
@@ -60,7 +63,7 @@ const ContextToast = ({ id, message, type = 'info', action, onClose, showDismiss
                 </button>
             )}
             {showDismissButton && (
-                <Tooltip title="Close">
+                <Tooltip title={t.close}>
                     <button onClick={handleClose} className="toast__close-button">
                         <Icon name="clear" size="sm" />
                     </button>

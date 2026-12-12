@@ -2,6 +2,8 @@ import { CSSProperties, FC, PointerEvent as ReactPointerEvent, ReactElement, Rea
 
 import { createPortal } from 'react-dom';
 
+import { libMessages } from '../../contexts/LanguageContext/libMessages';
+import { useMessages } from '../../hooks/useLanguage';
 import { Icon, IconName } from '../Icon';
 import { Tooltip } from '../Tooltip';
 
@@ -83,6 +85,7 @@ export const FloatingWindow: FC<FloatingWindowProps> = ({
     usePortal = true,
     zIndex = 900,
 }: FloatingWindowProps): ReactElement | null => {
+    const t = useMessages(libMessages);
     const [size, setSize] = useState<FloatingWindowSize>(defaultSize);
     const [position, setPosition] = useState<FloatingWindowPosition>(
         () =>
@@ -262,7 +265,7 @@ export const FloatingWindow: FC<FloatingWindowProps> = ({
 
                 <span className="floating-window__actions">
                     {minimizable && (
-                        <Tooltip title={isMinimized ? 'Expand' : 'Collapse'}>
+                        <Tooltip title={isMinimized ? t.windowExpand : t.windowCollapse}>
                             <button
                                 className="floating-window__action"
                                 onClick={() => setIsMinimized(current => !current)}
@@ -275,7 +278,7 @@ export const FloatingWindow: FC<FloatingWindowProps> = ({
                     )}
 
                     {resizable && (
-                        <Tooltip title={isMaximized ? 'Restore' : 'Maximize'}>
+                        <Tooltip title={isMaximized ? t.windowRestore : t.windowMaximize}>
                             <button
                                 className="floating-window__action"
                                 onClick={toggleMaximized}
@@ -287,7 +290,7 @@ export const FloatingWindow: FC<FloatingWindowProps> = ({
                         </Tooltip>
                     )}
 
-                    <Tooltip title="Close">
+                    <Tooltip title={t.close}>
                         <button
                             className="floating-window__action floating-window__action--close"
                             onClick={onClose}

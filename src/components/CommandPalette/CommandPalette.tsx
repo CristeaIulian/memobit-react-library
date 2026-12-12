@@ -1,5 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 
+import { libMessages } from '../../contexts/LanguageContext/libMessages';
+import { useMessages } from '../../hooks/useLanguage';
 import { Button } from '../Button';
 import { InputText } from '../InputText';
 
@@ -23,7 +25,9 @@ export interface CommandPaletteProps {
     enableHotkey?: boolean;
 }
 
-export const CommandPalette: React.FC<CommandPaletteProps> = ({ items, isOpen, onOpenChange, placeholder = 'Search commands', enableHotkey = true }) => {
+export const CommandPalette: React.FC<CommandPaletteProps> = ({ items, isOpen, onOpenChange, placeholder: placeholderProp, enableHotkey = true }) => {
+    const t = useMessages(libMessages);
+    const placeholder = placeholderProp ?? t.commandSearch;
     const [internalOpen, setInternalOpen] = useState(false);
     const [query, setQuery] = useState('');
 
@@ -69,11 +73,11 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({ items, isOpen, o
 
     const grouped = useMemo(() => {
         return filteredItems.reduce<Record<string, CommandItem[]>>((acc, item) => {
-            const key = item.group || 'General';
+            const key = item.group || t.commandGeneral;
             acc[key] = acc[key] ? [...acc[key], item] : [item];
             return acc;
         }, {});
-    }, [filteredItems]);
+    }, [filteredItems, t]);
 
     const close = () => {
         if (isOpen === undefined) {
@@ -112,9 +116,9 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({ items, isOpen, o
                             ))}
                         </div>
                     ))}
-                    {filteredItems.length === 0 && <div className="command-palette__empty">No matching commands</div>}
+                    {filteredItems.length === 0 && <div className="command-palette__empty">{t.commandNoMatch}</div>}
                 </div>
-                <div className="command-palette__footer">Press Ctrl+K to toggle</div>
+                <div className="command-palette__footer">{t.commandHint}</div>
             </div>
         </div>
     );

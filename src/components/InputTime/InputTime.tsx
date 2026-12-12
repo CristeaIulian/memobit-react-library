@@ -1,9 +1,12 @@
 import { FocusEvent, forwardRef, KeyboardEvent, MouseEvent, useRef, useState } from 'react';
 
+import { libMessages } from '../../contexts/LanguageContext/libMessages';
+import { useMessages } from '../../hooks/useLanguage';
 import type { TimeValue } from '../AnalogClock';
 import { Icon } from '../Icon';
 import { Popover } from '../Popover';
 import { TimePicker } from '../TimePicker';
+import { Tooltip } from '../Tooltip';
 
 import './InputTime.scss';
 
@@ -82,6 +85,7 @@ export const InputTime = forwardRef<HTMLInputElement, InputTimeProps>(
         },
         ref
     ) => {
+        const t = useMessages(libMessages);
         const [isClockOpen, setIsClockOpen] = useState(false);
         // What is being typed, kept until it reads as a time. A text field rather than the
         // native time input, which follows the device locale and shows AM/PM on a phone set
@@ -151,15 +155,16 @@ export const InputTime = forwardRef<HTMLInputElement, InputTimeProps>(
                         required={required}
                     />
                     {withClock && (
-                        <button
-                            className={`input-time-clock-button${isClockOpen ? ' input-time-clock-button--active' : ''}`}
-                            disabled={disabled || readOnly}
-                            onClick={() => setIsClockOpen(!isClockOpen)}
-                            title="Pick on a clock"
-                            type="button"
-                        >
-                            <Icon name="time" />
-                        </button>
+                        <Tooltip title={t.timePickClock}>
+                            <button
+                                className={`input-time-clock-button${isClockOpen ? ' input-time-clock-button--active' : ''}`}
+                                disabled={disabled || readOnly}
+                                onClick={() => setIsClockOpen(!isClockOpen)}
+                                type="button"
+                            >
+                                <Icon name="time" />
+                            </button>
+                        </Tooltip>
                     )}
                 </div>
                 {error && <span className="input-time-error-message">{error}</span>}

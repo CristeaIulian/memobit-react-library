@@ -15,7 +15,9 @@
     cursor: pointer;
     @include flex-center;
     box-shadow: 0 var(--spacing-4) var(--spacing-12) var(--box-shadow);
-    transition: transform var(--transition-fast);
+    transition:
+        transform var(--transition-fast),
+        opacity var(--transition-fast);
     animation: scrollToTopFadeIn var(--transition-moderate);
 
     &:hover {
@@ -24,6 +26,13 @@
 
     &:active {
         transform: scale(0.95);
+    }
+
+    // Out of the way while the page scrolls down
+    &--hidden {
+        opacity: 0;
+        transform: translateY(var(--spacing-16));
+        pointer-events: none;
     }
 }
 

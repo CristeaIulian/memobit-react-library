@@ -306,8 +306,8 @@ export function DataView<T>({
             id: timeline.idAccessor(row),
             date: timeline.dateAccessor(row),
         }));
-        return calculateTimelineMarkers(items, timeline.granularity);
-    }, [pagedData, timeline]);
+        return calculateTimelineMarkers(items, timeline.granularity, language);
+    }, [pagedData, timeline, language]);
 
     const updateSelection = (nextIds: Array<string | number>) => {
         if (controlledSelectedIds === undefined) {

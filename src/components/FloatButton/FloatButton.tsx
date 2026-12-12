@@ -1,5 +1,7 @@
 import { FC, useState } from 'react';
 
+import { libMessages } from '../../contexts/LanguageContext/libMessages';
+import { useMessages } from '../../hooks/useLanguage';
 import { Icon, IconName } from '../Icon';
 import { Tooltip } from '../Tooltip';
 
@@ -16,6 +18,7 @@ interface FloatButtonProps {
 }
 
 export const FloatButton: FC<FloatButtonProps> = ({ actions }) => {
+    const t = useMessages(libMessages);
     const [isMenuOpen, setIsMenuOpen] = useState(false);
 
     // Single action - direct click
@@ -61,7 +64,7 @@ export const FloatButton: FC<FloatButtonProps> = ({ actions }) => {
                 </>
             )}
 
-            <Tooltip title="Actions menu">
+            <Tooltip title={t.floatActions}>
                 <button className={`float-button ${isMenuOpen ? 'float-button--active' : ''}`} onClick={toggleMenu}>
                     <span className="float-button__icon">
                         <Icon name={isMenuOpen ? 'clear' : 'plus'} size="xxl" />

@@ -1,5 +1,8 @@
 import { useMemo } from 'react';
 
+import { libMessages } from '../../contexts/LanguageContext/libMessages';
+import { useMessages } from '../../hooks/useLanguage';
+
 import './DiffViewer.scss';
 
 // ─── Types ────────────────────────────────────────────────────────────────────
@@ -14,8 +17,8 @@ interface DiffViewerProps {
     mode?: DiffMode; // split | inline (default: split)
     type?: DiffType; // text | code (default: text)
     language?: DiffLang; // used for syntax highlighting when type='code'
-    oldTitle?: string; // header label for old side (default: 'Before')
-    newTitle?: string; // header label for new side (default: 'After')
+    oldTitle?: string; // header label for old side (default: "Before", translated)
+    newTitle?: string; // header label for new side (default: "After", translated)
     showLineNumbers?: boolean; // default: true
 }
 
@@ -255,10 +258,13 @@ export const DiffViewer = ({
     newValue,
     mode = 'split',
     type = 'text',
-    oldTitle = 'Before',
-    newTitle = 'After',
+    oldTitle: oldTitleProp,
+    newTitle: newTitleProp,
     showLineNumbers = true,
 }: DiffViewerProps) => {
+    const t = useMessages(libMessages);
+    const oldTitle = oldTitleProp ?? t.diffBefore;
+    const newTitle = newTitleProp ?? t.diffAfter;
     const lines = useMemo(() => computeLineDiff(oldValue, newValue), [oldValue, newValue]);
 
     const stats = useMemo(

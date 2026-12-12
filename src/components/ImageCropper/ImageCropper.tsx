@@ -2,6 +2,7 @@ import { CSSProperties, FC, useEffect, useMemo, useRef, useState } from 'react';
 
 import { logger } from '@memobit/core';
 
+import { libMessages } from '../../contexts/LanguageContext/libMessages';
 import {
     cropImage,
     type CropRegion,
@@ -12,6 +13,7 @@ import {
     renderImageRegion,
     rotatedSize,
 } from '../../helpers/ImageCrop';
+import { useMessages } from '../../hooks/useLanguage';
 import { Button } from '../Button';
 import { Modal } from '../Modal';
 import { ToggleSwitch } from '../ToggleSwitch';
@@ -63,14 +65,17 @@ export const ImageCropper: FC<ImageCropperProps> = ({
     source,
     onApply,
     onCancel,
-    title = 'Crop image',
+    title: titleProp,
     aspect,
-    aspectLabel = 'Keep shape',
+    aspectLabel: aspectLabelProp,
     allowFreeAspect = true,
     allowFullImage = true,
     maxEdge,
     quality,
 }) => {
+    const t = useMessages(libMessages);
+    const title = titleProp ?? t.cropTitle;
+    const aspectLabel = aspectLabelProp ?? t.cropKeepShape;
     const frameRef = useRef<HTMLDivElement>(null);
     const [loaded, setLoaded] = useState<LoadedImage | null>(null);
     const [loadError, setLoadError] = useState<string | null>(null);
@@ -96,12 +101,13 @@ export const ImageCropper: FC<ImageCropperProps> = ({
                 setRegion(initialRegion(element.naturalWidth, element.naturalHeight, aspect));
             })
             .catch(error => {
-                if (!cancelled) setLoadError(error instanceof Error ? error.message : 'This image could not be opened.');
+                logger.warn('Image could not be opened', error);
+                if (!cancelled) setLoadError(t.cropOpenFailed);
             });
         return () => {
             cancelled = true;
         };
-    }, [isOpen, source, aspect]);
+    }, [isOpen, source, aspect, t]);
 
     // A downscaled, rotated copy to crop on: dragging over a 12-megapixel original would stutter.
     const previewUrl = useMemo(() => {
@@ -150,7 +156,7 @@ export const ImageCropper: FC<ImageCropperProps> = ({
             onApply(await cropImage(image, target, { rotation, maxEdge, quality }));
         } catch (error) {
             logger.error('Image crop failed', error);
-            setLoadError(error instanceof Error ? error.message : 'The image could not be cropped.');
+            setLoadError(t.cropFailed);
         } finally {
             setIsEncoding(false);
         }
@@ -165,10 +171,10 @@ export const ImageCropper: FC<ImageCropperProps> = ({
             title={title}
             titleIcon="image"
             size="large"
-            primary={{ text: 'Apply', icon: 'checkmark', variant: 'info', onClick: () => void apply(region), loading: isEncoding, disabled: !image }}
-            secondary={{ text: 'Cancel', variant: 'plain', onClick: onCancel }}
+            primary={{ text: t.cropApply, icon: 'checkmark', variant: 'info', onClick: () => void apply(region), loading: isEncoding, disabled: !image }}
+            secondary={{ text: t.cancel, variant: 'plain', onClick: onCancel }}
             tertiary={
-                allowFullImage ? { text: 'Use full image', variant: 'ghost', onClick: () => void apply(FULL_IMAGE), disabled: !image || isEncoding } : undefined
+                allowFullImage ? { text: t.cropFullImage, variant: 'ghost', onClick: () => void apply(FULL_IMAGE), disabled: !image || isEncoding } : undefined
             }
         >
             <div className="ImageCropper">
@@ -186,16 +192,16 @@ export const ImageCropper: FC<ImageCropperProps> = ({
                             </div>
                         </div>
                     ) : (
-                        !loadError && <p className="ImageCropper_loading">Opening image…</p>
+                        !loadError && <p className="ImageCropper_loading">{t.cropOpening}</p>
                     )}
                 </div>
 
                 <div className="ImageCropper_controls">
                     <Button size="small" variant="default" icon="synchronize" onClick={rotate} disabled={!image}>
-                        Rotate
+                        {t.cropRotate}
                     </Button>
                     <Button size="small" variant="ghost" icon="return" onClick={reset} disabled={!image}>
-                        Reset
+                        {t.cropReset}
                     </Button>
                     {aspect && allowFreeAspect && (
                         <div className="ImageCropper_lock">

@@ -1,6 +1,8 @@
 import { FC, useCallback, useEffect, useState } from 'react';
 
 import { libMessages } from '../../contexts/LanguageContext/libMessages';
+import { useBreakpoint } from '../../hooks/useBreakpoint';
+import { useHideOnScrollDown } from '../../hooks/useHideOnScrollDown';
 import { useMessages } from '../../hooks/useLanguage';
 import { Icon } from '../Icon';
 import { Tooltip } from '../Tooltip';
@@ -16,6 +18,9 @@ interface ScrollToTopProps {
 export const ScrollToTop: FC<ScrollToTopProps> = ({ scrollContainer, scrollThreshold = 200, className }) => {
     const t = useMessages(libMessages);
     const [visible, setVisible] = useState(false);
+    const { isMobile } = useBreakpoint();
+    // On a phone it steps aside while the list scrolls down, so it never sits over a row's buttons
+    const hidden = useHideOnScrollDown(isMobile, scrollContainer);
 
     useEffect(() => {
         const target = scrollContainer ?? window;
@@ -46,7 +51,7 @@ export const ScrollToTop: FC<ScrollToTopProps> = ({ scrollContainer, scrollThres
 
     return (
         <Tooltip title={t.scrollToTop}>
-            <button className={`scroll-to-top${className ? ` ${className}` : ''}`} onClick={scrollToTop}>
+            <button className={['scroll-to-top', hidden ? 'scroll-to-top--hidden' : '', className ?? ''].filter(Boolean).join(' ')} onClick={scrollToTop}>
                 <Icon name="arrow-up" size="lg" />
             </button>
         </Tooltip>

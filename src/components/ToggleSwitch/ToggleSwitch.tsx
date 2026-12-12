@@ -1,5 +1,8 @@
 import React from 'react';
 
+import { libMessages } from '../../contexts/LanguageContext/libMessages';
+import { useMessages } from '../../hooks/useLanguage';
+
 import './ToggleSwitch.scss';
 
 export type ToggleSwitchVariant = 'plain' | 'default' | 'success' | 'info' | 'warning' | 'danger';
@@ -20,13 +23,16 @@ export const ToggleSwitch: React.FC<ToggleSwitchProps> = ({
     checked = false,
     className,
     disabled = false,
-    offLabel = 'Off',
+    offLabel: offLabelProp,
     onChange,
-    onLabel = 'On',
+    onLabel: onLabelProp,
     showLabels = true,
     size = 'medium',
     variant = 'default',
 }: ToggleSwitchProps) => {
+    const t = useMessages(libMessages);
+    const offLabel = offLabelProp ?? t.toggleOff;
+    const onLabel = onLabelProp ?? t.toggleOn;
     const handleToggle = () => {
         if (!disabled && onChange) {
             onChange(!checked);

@@ -1,5 +1,7 @@
 import React from 'react';
 
+import { libMessages } from '../../contexts/LanguageContext/libMessages';
+import { useMessages } from '../../hooks/useLanguage';
 import { Button } from '../Button';
 import { Icon, type IconName } from '../Icon';
 import { Tooltip } from '../Tooltip';
@@ -34,6 +36,7 @@ export interface MiniSortProps {
 }
 
 export const MiniSort: React.FC<MiniSortProps> = ({ items, sortKey, sortDirection, onSort, align = 'left', showDirectionToggle = false, className = '' }) => {
+    const t = useMessages(libMessages);
     if (items.length === 0) {
         return null;
     }
@@ -49,14 +52,13 @@ export const MiniSort: React.FC<MiniSortProps> = ({ items, sortKey, sortDirectio
                 const isReversible = !showDirectionToggle && items.filter(other => other.value === item.value).length === 1;
                 const isActive = showDirectionToggle || isReversible ? isSelected : isSelected && sortDirection === itemDirection;
                 const labelText = typeof item.label === 'string' || typeof item.label === 'number' ? String(item.label) : item.value;
-                const describe = (direction: MiniSortDirection) => (direction === 'asc' ? 'ascending' : 'descending');
                 const flipped: MiniSortDirection = sortDirection === 'asc' ? 'desc' : 'asc';
                 const nextDirection = showDirectionToggle ? (isSelected ? sortDirection : itemDirection) : isReversible && isActive ? flipped : itemDirection;
                 const tooltip = showDirectionToggle
-                    ? `Sort by ${labelText}`
+                    ? t.miniSortBy(labelText)
                     : isReversible && isActive
-                      ? `Sorted by ${labelText} ${describe(sortDirection)} — click to reverse`
-                      : `Sort by ${labelText} ${describe(itemDirection)}`;
+                      ? t.miniSortedBy(labelText, sortDirection === 'asc')
+                      : t.miniSortByDirection(labelText, itemDirection === 'asc');
 
                 return (
                     <Tooltip key={`${item.value}-${index}`} title={tooltip}>
@@ -82,7 +84,7 @@ export const MiniSort: React.FC<MiniSortProps> = ({ items, sortKey, sortDirectio
             })}
 
             {showDirectionToggle && (
-                <Tooltip title={`Direction: ${sortDirection === 'asc' ? 'ascending' : 'descending'}`}>
+                <Tooltip title={t.miniSortDirection(sortDirection === 'asc')}>
                     <Button
                         className="mini-sort__button mini-sort__direction"
                         disabled={sortKey === null}

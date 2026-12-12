@@ -1,5 +1,7 @@
 import React, { ReactNode, useEffect, useState } from 'react';
 
+import { libMessages } from '../../contexts/LanguageContext/libMessages';
+import { useMessages } from '../../hooks/useLanguage';
 import { Button } from '../Button';
 import { Drawer } from '../Drawer';
 import { Icon } from '../Icon';
@@ -32,6 +34,7 @@ export interface JourneyWizardProps {
 }
 
 export const JourneyWizard: React.FC<JourneyWizardProps> = ({ isOpen, onClose, onComplete, steps, title, presentation = 'drawer', width = '480px' }) => {
+    const t = useMessages(libMessages);
     const [currentStep, setCurrentStep] = useState(0);
 
     useEffect(() => {
@@ -84,7 +87,7 @@ export const JourneyWizard: React.FC<JourneyWizardProps> = ({ isOpen, onClose, o
             <div className="journey-wizard__nav-side">
                 {!isFirstStep && (
                     <Button variant="ghost" icon="previous" disabled={!canGoBack} onClick={handleBack}>
-                        Back
+                        {t.back}
                     </Button>
                 )}
             </div>
@@ -94,11 +97,11 @@ export const JourneyWizard: React.FC<JourneyWizardProps> = ({ isOpen, onClose, o
             <div className="journey-wizard__nav-side journey-wizard__nav-side--right">
                 {isLastStep ? (
                     <Button variant="success" icon="save" disabled={!canProceed} onClick={handleComplete}>
-                        Save
+                        {t.save}
                     </Button>
                 ) : (
                     <Button variant="info" disabled={!canProceed} onClick={handleNext}>
-                        Next <Icon name="next" size="sm" />
+                        {t.wizardNext} <Icon name="next" size="sm" />
                     </Button>
                 )}
             </div>
