@@ -26,7 +26,6 @@
     --drawer-slide-offset: -100%;
     --drawer-background-color: var(--modal-background-color, var(--card-background-color));
     --drawer-border-color: var(--modal-border-color, var(--card-border-color, var(--delimiter-color)));
-    --drawer-backdrop-filter: var(--modal-backdrop-filter, var(--card-backdrop-filter, none));
     --drawer-header-background-color: var(--card-background-accent-color);
 
     position: fixed;
@@ -35,8 +34,8 @@
     width: var(--drawer-width);
     max-width: var(--drawer-max-width);
     margin: var(--drawer-margin);
-    background: var(--drawer-background-color);
-    backdrop-filter: var(--drawer-backdrop-filter);
+    // Some themes' surfaces are translucent: the page's base color goes under them, so it never shows through.
+    background: linear-gradient(var(--drawer-background-color), var(--drawer-background-color)), var(--body-background-base, transparent);
     border: var(--spacing-1) solid var(--drawer-border-color);
     border-radius: var(--drawer-border-radius);
     z-index: 1001;
@@ -45,7 +44,6 @@
     overflow: hidden;
     box-shadow: var(--drawer-shadow);
     animation: drawerSlideIn 0.3s ease;
-    -webkit-backdrop-filter: var(--drawer-backdrop-filter);
 
     &--left {
         left: 0;

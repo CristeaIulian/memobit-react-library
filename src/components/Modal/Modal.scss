@@ -15,8 +15,8 @@
 }
 
 .modal {
-    background: var(--modal-background-color);
-    backdrop-filter: var(--modal-backdrop-filter, none);
+    // Some themes' surfaces are translucent: the page's base color goes under them, so it never shows through.
+    background: linear-gradient(var(--modal-background-color), var(--modal-background-color)), var(--body-background-base, transparent);
     border: var(--spacing-1) solid var(--modal-border-color);
     border-radius: var(--radius);
     max-width: 800px;
@@ -33,7 +33,6 @@
     box-shadow: var(--modal-surface-box-shadow, var(--modal-box-shadow));
     -webkit-overflow-scrolling: touch;
     touch-action: pan-y;
-    -webkit-backdrop-filter: var(--modal-backdrop-filter, none);
 
     &:hover {
         box-shadow: var(--modal-box-shadow-hover);
