@@ -313,6 +313,11 @@
         border-bottom: 1px solid var(--card-border-color);
     }
 
+    // Only the logo sits here, so it keeps its width and a long title shrinks instead of running under it.
+    &__topbar &__app {
+        flex: none;
+    }
+
     &__icon-button {
         @include button-reset;
         position: relative;
