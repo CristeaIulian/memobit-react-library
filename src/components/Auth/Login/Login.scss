@@ -1,5 +1,9 @@
+// border-box keeps the padding inside the viewport height and dvh skips the hidden browser bars.
+// Taller than the screen, the page scrolls and autoFocus jumps the card up on phones.
 .LoginPage {
+    box-sizing: border-box;
     min-height: 100vh;
+    min-height: 100dvh;
     display: flex;
     align-items: center;
     justify-content: center;
