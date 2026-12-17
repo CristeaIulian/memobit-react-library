@@ -51,7 +51,9 @@ const parseTyped = (text: string, allowHoursOnly: boolean): string | undefined =
 };
 
 const parseTime = (value: string | undefined): TimeValue => {
-    const [hours, minutes] = (value ?? '').split(':').map(Number);
+    const parts = (value ?? '').split(':').map(Number);
+    const hours = parts[0];
+    const minutes = parts[1];
 
     return {
         hours: Number.isFinite(hours) ? hours : 0,

@@ -67,7 +67,10 @@ export const formatDate = (date: Date, format: string, language: Language = 'en'
 };
 
 export const formatDateLocale = (dateStr: string): string => {
-    const [year, month, day] = dateStr.split('-').map(Number);
+    const parts = dateStr.split('-').map(Number);
+    const year = parts[0];
+    const month = parts[1];
+    const day = parts[2];
     return new Date(year, month - 1, day).toLocaleDateString('en-US');
 };
 
@@ -82,7 +85,10 @@ export const APP_DATE_FORMAT = 'DD MMM YYYY';
 export const APP_DATE_TIME_FORMAT = 'DD MMM YYYY HH:mm';
 
 export const formatAppDate = (dateStr: string, language: Language = 'en'): string => {
-    const [year, month, day] = dateStr.split('-').map(Number);
+    const parts = dateStr.split('-').map(Number);
+    const year = parts[0];
+    const month = parts[1];
+    const day = parts[2];
     return formatDate(new Date(year, month - 1, day), APP_DATE_FORMAT, language);
 };
 

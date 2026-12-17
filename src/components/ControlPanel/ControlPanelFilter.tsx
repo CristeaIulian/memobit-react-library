@@ -355,7 +355,10 @@ const ControlPanelFilterControl: React.FC<ControlPanelFilterControlProps> = ({ f
 
         const parseLocalDate = (s: string | undefined): Date | undefined => {
             if (!s) return undefined;
-            const [y, m, d] = s.split('-').map(Number);
+            const parts = s.split('-').map(Number);
+            const y = parts[0];
+            const m = parts[1];
+            const d = parts[2];
             return new Date(y, m - 1, d);
         };
 

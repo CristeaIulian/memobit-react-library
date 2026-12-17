@@ -19,7 +19,10 @@ export interface TimelineMarkersItem {
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 
 export const parseLocalDate = (dateString: string): Date => {
-    const [year, month, day] = dateString.split('-').map(Number);
+    const parts = dateString.split('-').map(Number);
+    const year = parts[0];
+    const month = parts[1];
+    const day = parts[2];
     return new Date(year, month - 1, day);
 };
 export const formatTimelineDate = (date: Date, granularity: 'day' | 'month', language: Language = 'en'): string =>

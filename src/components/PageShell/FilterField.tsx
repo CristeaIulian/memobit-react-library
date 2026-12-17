@@ -303,7 +303,10 @@ const TextField: FC<{ spec: TextFilterSpec; value: FilterValue | undefined; onCh
 
 const parseDate = (value: string | number | null): Date | undefined => {
     if (value === null) return undefined;
-    const [year, month, day] = String(value).split('-').map(Number);
+    const parts = String(value).split('-').map(Number);
+    const year = parts[0];
+    const month = parts[1];
+    const day = parts[2];
     return year && month && day ? new Date(year, month - 1, day) : undefined;
 };
 

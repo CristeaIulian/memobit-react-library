@@ -36,7 +36,10 @@ export interface DateRangePickerProps {
 
 const toDate = (value?: string) => {
     if (!value) return undefined;
-    const [year, month, day] = value.split('-').map(part => Number(part));
+    const parts = value.split('-').map(part => Number(part));
+    const year = parts[0];
+    const month = parts[1];
+    const day = parts[2];
     if (!year || !month || !day) return undefined;
     return new Date(year, month - 1, day);
 };
