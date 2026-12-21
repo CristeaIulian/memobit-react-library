@@ -4,7 +4,7 @@ import { caretDown, clear } from '@memobit/icons';
 import { createPortal } from 'react-dom';
 
 import { libMessages } from '../../contexts/LanguageContext/libMessages';
-import { foldDiacritics } from '../../helpers/Search';
+import { foldDiacritics, getSearchMatchRank } from '../../helpers/Search';
 import { breakpoints } from '../../hooks/useBreakpoint';
 import { useMessages } from '../../hooks/useLanguage';
 import { Button } from '../Button';
@@ -139,6 +139,8 @@ export const Dropdown: React.FC<DropdownProps> = ({
     // checking a box doesn't make it jump to the top mid-click — the list
     // only re-sorts the next time the dropdown is opened.
     const sortedBaseOptionsRef = useRef<DropdownOption[] | null>(null);
+    // How many options at the top of that snapshot are the selected ones, so a search keeps them there.
+    const frozenSelectedCountRef = useRef<number>(0);
 
     // Latest selection, read when a session opens without re-running the freeze on every check.
     const selectedOptionsRef = useRef(selectedOptions);
@@ -154,6 +156,7 @@ export const Dropdown: React.FC<DropdownProps> = ({
             const unselected: DropdownOption[] = [];
             options.forEach(option => (selectedValues.has(option.value) ? selected : unselected).push(option));
             sortedBaseOptionsRef.current = [...selected, ...unselected];
+            frozenSelectedCountRef.current = selected.length;
         } else if (!isOpen) {
             sortedBaseOptionsRef.current = null;
         }
@@ -171,9 +174,18 @@ export const Dropdown: React.FC<DropdownProps> = ({
         } else if (!searchable || !filterText) {
             setFilteredOptions(baseOptions);
         } else {
+            // Best matches first: the whole name, then its start, then a word's start, then anywhere.
+            // Within a rank the list keeps its own order, and options frozen to the top stay there.
             const needle = foldDiacritics(filterText.trim());
-            const filtered = baseOptions.filter(option => foldDiacritics(option.searchText ?? option.label).includes(needle));
-            setFilteredOptions(filtered);
+            const frozenOnTop = sortedBaseOptionsRef.current ? frozenSelectedCountRef.current : 0;
+            const ranked = baseOptions.flatMap((option, index) => {
+                const searchRank = getSearchMatchRank(foldDiacritics(option.searchText ?? option.label), needle);
+                if (searchRank === null) return [];
+                const labelRank = option.searchText === undefined ? null : getSearchMatchRank(foldDiacritics(option.label), needle);
+                return [{ group: index < frozenOnTop ? 0 : 1, index, option, rank: Math.min(searchRank, labelRank ?? searchRank) }];
+            });
+            ranked.sort((a, b) => a.group - b.group || a.rank - b.rank || a.index - b.index);
+            setFilteredOptions(ranked.map(match => match.option));
         }
 
         // Reset focused index when options change
