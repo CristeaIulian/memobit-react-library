@@ -356,6 +356,23 @@ export { type SwipeHandlers, useSwipe, type UseSwipeOptions } from './hooks/useS
 
 // Export helpers
 export { AppPersistenceStorage } from './helpers/AppPersistenceStorage';
+export {
+    type BudgetConfig,
+    type BudgetStatus,
+    type CaloriesLeft,
+    type CaloriesLeftInput,
+    foodPeriodHours,
+    getBudgetStatus,
+    getCaloriesBudgetConfig,
+    getCaloriesLeft,
+    getDayCaloriesLeft,
+    getFoodPeriodOfDay,
+    getMealCalorieTargets,
+    getNutrientBudget,
+    type MealPeriod,
+    mealPeriods,
+    type NutrientBudget,
+} from './helpers/CalorieBudget';
 export { chartColors, chartTooltipStyle } from './helpers/Charts';
 export {
     addDays,
