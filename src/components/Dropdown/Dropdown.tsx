@@ -171,7 +171,7 @@ export const Dropdown: React.FC<DropdownProps> = ({
         } else if (!searchable || !filterText) {
             setFilteredOptions(baseOptions);
         } else {
-            const needle = foldDiacritics(filterText);
+            const needle = foldDiacritics(filterText.trim());
             const filtered = baseOptions.filter(option => foldDiacritics(option.searchText ?? option.label).includes(needle));
             setFilteredOptions(filtered);
         }
