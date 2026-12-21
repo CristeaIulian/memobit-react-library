@@ -91,6 +91,7 @@ export const SideNav: FC<SideNavProps> = ({ nav, appName, options = {} }) => {
                     const startsGroup = item.group !== undefined && item.group !== matches[index - 1]?.group;
                     return (
                         <Fragment key={item.id}>
+                            {item.separator && index > 0 && <span className="page-shell__nav-divider" />}
                             {startsGroup && item.group && (
                                 <NavGroupHeading group={item.group} isFolded={canFold && folded.has(item.group)} canFold={canFold} onToggle={toggleGroup} />
                             )}
@@ -151,11 +152,14 @@ export const NavRail: FC<NavRailProps> = ({ app, nav, onExpand }) => (
     <nav className="page-shell__rail">
         {app && <AppMark app={app} logoOnly />}
         {onExpand && <NavToggle isCollapsed onToggle={onExpand} />}
-        {nav.map(item => (
-            <button key={item.id} type="button" className={itemClass('page-shell__rail-item', item)} onClick={item.onSelect}>
-                <NavIcon item={item} size="md" />
-                <span>{item.label}</span>
-            </button>
+        {nav.map((item, index) => (
+            <Fragment key={item.id}>
+                {item.separator && index > 0 && <span className="page-shell__rail-divider" />}
+                <button type="button" className={itemClass('page-shell__rail-item', item)} onClick={item.onSelect}>
+                    <NavIcon item={item} size="md" />
+                    <span>{item.label}</span>
+                </button>
+            </Fragment>
         ))}
     </nav>
 );

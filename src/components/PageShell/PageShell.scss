@@ -795,6 +795,22 @@
     padding-bottom: calc(var(--spacing-60) + var(--spacing-80) + env(safe-area-inset-bottom, 0px));
 }
 
+// A divider above a section marked `separator`, setting it and the ones after it apart.
+.page-shell__nav-divider,
+.page-shell__rail-divider {
+    flex: none;
+    height: var(--spacing-1);
+    background-color: var(--delimiter-color);
+}
+
+.page-shell__nav-divider {
+    margin: var(--spacing-6) var(--spacing-12);
+}
+
+.page-shell__rail-divider {
+    width: var(--spacing-32);
+}
+
 // Nav groups: a heading where a new group of sections starts.
 .page-shell__nav-group {
     padding: var(--spacing-12) var(--spacing-12) var(--spacing-4);

@@ -341,6 +341,8 @@ export interface AppNavItem {
     count?: number | string;
     /** Sections with the same group are listed together under that heading in the side list. */
     group?: string;
+    /** Draws a divider above this section, to set it and the ones after it apart: in the side list, the rail and the phone menu. */
+    separator?: boolean;
     /** Tints the section's icon, e.g. a category colour. */
     color?: string;
     isActive: boolean;

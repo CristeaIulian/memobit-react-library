@@ -29,4 +29,4 @@ export const getMenuItems = (actions: PageAction[], frameItems: MenuHamburgerIte
 
 /** The app's sections as menu entries, for a phone with more sections than its tab bar holds. */
 export const navToMenuItems = (nav: AppNavItem[]): MenuHamburgerItem[] =>
-    nav.map(item => ({ label: item.label, icon: item.icon, onClick: item.onSelect, isActive: item.isActive }));
+    nav.map(item => ({ label: item.label, icon: item.icon, onClick: item.onSelect, isActive: item.isActive, separator: item.separator }));
