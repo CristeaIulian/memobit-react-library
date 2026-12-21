@@ -67,7 +67,10 @@ export const WorkbenchShell: FC<PageShellProps> = props => {
     const hasFilters = filters.length > 0;
     const frameItems = frame?.menuItems ?? [];
     const nav = frame?.nav ?? [];
-    const isNavCollapsed = !isTablet && collapsedNav.isCollapsed;
+    // One section, no filters and no view options: the side column would hold only the logo, so the desktop skips it
+    // and the logo starts the toolbar, as on tablets.
+    const isSideEmpty = nav.length <= 1 && !hasFilters && !view;
+    const isNavCollapsed = !isTablet && !isSideEmpty && collapsedNav.isCollapsed;
     // The sections as a rail and the filters in a drawer: always on tablets, on desktop when the user shrinks the side column.
     const isRail = isTablet || isNavCollapsed;
     // The drawer stands in for the side column, so it opens for the view options alone too (toggles, columns), not only for filters.
@@ -88,7 +91,7 @@ export const WorkbenchShell: FC<PageShellProps> = props => {
                 .filter(Boolean)
                 .join(' ')}
         >
-            {!isRail && (
+            {!isRail && !isSideEmpty && (
                 <aside className="page-shell__side" ref={sideScroll.ref} onScroll={sideScroll.onScroll}>
                     <div className="page-shell__side-top">
                         {frame && <AppMark app={frame.app} />}
@@ -120,7 +123,7 @@ export const WorkbenchShell: FC<PageShellProps> = props => {
 
             <div className="page-shell__main">
                 <header className="page-shell__toolbar" ref={toolbarRef}>
-                    {isTablet && frame && nav.length <= 1 && <AppMark app={frame.app} logoOnly />}
+                    {(isTablet || isSideEmpty) && frame && nav.length <= 1 && <AppMark app={frame.app} logoOnly />}
                     <div className="page-shell__titles">
                         <h1 className="page-shell__title">{title}</h1>
                         {/* The line is kept even when empty, so the toolbar is as tall on every page. */}
