@@ -1,0 +1,162 @@
+// Looks like the library's Card. Where the cards inside look different, set on the pile:
+// --card-pile-radius, --card-pile-shadow, and --card-pile-card-width for how wide a laid-out card wants to be.
+.card-pile {
+    flex: 1 1 var(--spacing-300);
+
+    // The edges of the cards underneath show below the top one.
+    &--closed {
+        position: relative;
+        isolation: isolate;
+        margin-bottom: var(--spacing-12);
+
+        &::before,
+        &::after {
+            position: absolute;
+            z-index: -1;
+            border: 1px solid var(--card-border-color);
+            border-radius: var(--card-pile-radius, var(--radius));
+            box-shadow: var(--card-pile-shadow, var(--card-surface-box-shadow, var(--card-box-shadow)));
+            background: var(--card-background-color);
+            content: '';
+        }
+
+        &::before {
+            inset: var(--spacing-12) var(--spacing-8) calc(var(--spacing-6) * -1);
+        }
+
+        &::after {
+            z-index: -2;
+            inset: var(--spacing-12) var(--spacing-16) calc(var(--spacing-12) * -1);
+        }
+    }
+
+    &--opening,
+    &--open,
+    &--closing {
+        display: flex;
+        flex: 1 1 100%;
+        flex-direction: column;
+        gap: var(--spacing-12);
+    }
+
+    &__top,
+    &__toggle {
+        width: 100%;
+        border: 1px solid var(--card-border-color);
+        border-radius: var(--card-pile-radius, var(--radius));
+        box-shadow: var(--card-pile-shadow, var(--card-surface-box-shadow, var(--card-box-shadow)));
+        background: var(--card-background-color);
+        color: var(--card-color);
+        font: inherit;
+        text-align: left;
+        cursor: pointer;
+        transition: background-color var(--transition-fast);
+
+        &:hover {
+            background: var(--card-background-accent-color);
+        }
+    }
+
+    &__top {
+        display: flex;
+        flex-direction: column;
+        gap: var(--spacing-16);
+        padding: var(--spacing-16);
+    }
+
+    &__header,
+    &__toggle {
+        display: flex;
+        align-items: center;
+        gap: var(--spacing-8);
+    }
+
+    &__toggle {
+        padding: var(--spacing-12) var(--spacing-16);
+
+        &--end {
+            justify-content: center;
+            color: var(--body-color-muted);
+            font-size: var(--font-size-sm);
+        }
+    }
+
+    &__icon {
+        color: var(--body-accent-color);
+    }
+
+    &__title {
+        color: var(--body-title-color);
+        font-weight: var(--font-weight-semibold);
+    }
+
+    &__hint {
+        flex: 1 1 auto;
+        color: var(--body-color-muted);
+        font-size: var(--font-size-sm);
+    }
+
+    &__summary {
+        display: flex;
+        flex-wrap: wrap;
+        gap: var(--spacing-8) var(--spacing-16);
+    }
+
+    &__cards {
+        position: relative;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: flex-start;
+        gap: var(--spacing-16);
+    }
+
+    &__card {
+        display: flex;
+        flex: 1 1 var(--card-pile-card-width, var(--spacing-300));
+        min-width: 0;
+
+        > * {
+            flex: 1 1 auto;
+            min-width: 0;
+        }
+    }
+
+    // The motion tokens drop to zero under a reduced-motion preference, which leaves a plain open and close.
+    &--opening &__card {
+        animation: card-pile-burst calc(var(--motion-duration-move) * 2) var(--motion-easing) backwards;
+        animation-delay: calc(var(--motion-duration-move) / 8 * var(--card-pile-order, 0));
+    }
+
+    &--closing &__card {
+        animation: card-pile-gather var(--motion-duration-move) var(--motion-easing) forwards;
+    }
+}
+
+@keyframes card-pile-burst {
+    from {
+        opacity: 0;
+        transform: translate(var(--card-pile-x), var(--card-pile-y)) rotate(calc(var(--card-pile-side) * 14deg)) scale(0.2);
+    }
+
+    55% {
+        opacity: 1;
+        transform: translate(calc(var(--card-pile-x) * -0.05), calc(var(--card-pile-y) * -0.05)) rotate(calc(var(--card-pile-side) * -1.5deg)) scale(1.05);
+    }
+
+    to {
+        opacity: 1;
+        transform: none;
+    }
+}
+
+@keyframes card-pile-gather {
+    from {
+        opacity: 1;
+        transform: none;
+    }
+
+    to {
+        opacity: 0;
+        transform: translate(var(--card-pile-x), var(--card-pile-y)) rotate(calc(var(--card-pile-side) * 8deg)) scale(0.2);
+    }
+}
