@@ -42,7 +42,8 @@ export const WorkbenchPhone: FC<PageShellProps> = props => {
     const { primaryAction, actions, dialog } = useConfirmedActions(props.primaryAction, props.actions ?? []);
     const frame = useAppFrame();
     const [sheet, setSheet] = useState<PhoneSheet>(null);
-    // The floating action steps aside while the list scrolls down, so it never sits over a row's buttons
+    // The floating action steps aside while the list scrolls down, so it never sits over a row's buttons;
+    // the top bar offers it meanwhile
     const fabHidden = useHideOnScrollDown(Boolean(primaryAction));
     const closeSheet = useCallback(() => setSheet(null), []);
     const activeCount = countActiveFilters(filters, values);
@@ -71,6 +72,16 @@ export const WorkbenchPhone: FC<PageShellProps> = props => {
                 {frame && <AppMark app={frame.app} logoOnly />}
                 <h1 className="page-shell__title">{title}</h1>
                 <span className="page-shell__spacer" />
+                {primaryAction && fabHidden && (
+                    <button
+                        type="button"
+                        className="page-shell__icon-button page-shell__topbar-action"
+                        disabled={primaryAction.disabled}
+                        onClick={primaryAction.onClick}
+                    >
+                        <Icon name={primaryAction.icon ?? 'plus'} size="lg" />
+                    </button>
+                )}
                 {filters.length > 0 && (
                     <button type="button" className="page-shell__icon-button" onClick={() => setSheet('filters')}>
                         <Icon name="tune" size="md" />

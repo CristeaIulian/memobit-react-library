@@ -329,6 +329,22 @@
         border-radius: var(--radius);
     }
 
+    // The primary action while the floating button is out of the way, in the same colours. It takes the
+    // bar's own height, so the bar doesn't grow when it appears.
+    &__topbar-action {
+        flex: none;
+        align-self: stretch;
+        width: var(--spacing-48);
+        height: auto;
+        background-color: var(--button-info-background-color);
+        color: var(--button-info-color);
+
+        &:disabled {
+            cursor: default;
+            filter: grayscale(1);
+        }
+    }
+
     &__search-row {
         padding: var(--spacing-8) var(--spacing-16) 0;
     }
@@ -401,17 +417,20 @@
         }
     }
 
-    &--fab-warning &__fab {
+    &--fab-warning &__fab,
+    &--fab-warning &__topbar-action {
         background-color: var(--button-warning-background-color);
         color: var(--button-warning-color);
     }
 
-    &--fab-success &__fab {
+    &--fab-success &__fab,
+    &--fab-success &__topbar-action {
         background-color: var(--button-success-background-color);
         color: var(--button-success-color);
     }
 
-    &--fab-danger &__fab {
+    &--fab-danger &__fab,
+    &--fab-danger &__topbar-action {
         background-color: var(--button-danger-background-color);
         color: var(--button-danger-color);
     }
