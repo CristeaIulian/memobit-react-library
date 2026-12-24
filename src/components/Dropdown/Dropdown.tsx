@@ -132,6 +132,8 @@ export const Dropdown: React.FC<DropdownProps> = ({
     const menuRef = useRef<HTMLDivElement>(null);
     const uid = useId();
     const inputId = id ?? `dropdown-${uid}`;
+    // Typing either filters the list (searchable) or names a new value (allowCustomValue)
+    const isTypeable = searchable || allowCustomValue;
 
     // Snapshot of `options` with already-selected items floated to the top,
     // frozen for the duration of an open session (see effect below). Kept in
@@ -563,12 +565,22 @@ export const Dropdown: React.FC<DropdownProps> = ({
         if (!searchable || !multiple) {
             setFilterText('');
         }
-        setIsOpen(false);
+
+        // Clearing is usually the start of picking something else: a typeable field takes the focus, which keeps the
+        // mobile keyboard up, and an open list stays open.
+        if (isTypeable) {
+            inputRef.current?.focus();
+        } else {
+            setIsOpen(false);
+        }
 
         if (onChange) {
             onChange(multiple ? [] : null, name);
         }
     };
+
+    // Pressing a button takes the focus from the input, which hides the mobile keyboard before the click even runs.
+    const keepInputFocus = (event: React.MouseEvent) => event.preventDefault();
 
     const handleInputChange = (inputValue: string) => {
         setFilterText(inputValue);
@@ -884,8 +896,6 @@ export const Dropdown: React.FC<DropdownProps> = ({
     const showSelectedSuffixIcon = Boolean(selectedSingleOption?.suffixIcon && !showValueChip);
     const chipsMode = multiple && showChips;
     const showClearButton = clearable && selectedOptions.length > 0;
-    // Typing either filters the list (searchable) or names a new value (allowCustomValue)
-    const isTypeable = searchable || allowCustomValue;
 
     return (
         <div
@@ -923,6 +933,7 @@ export const Dropdown: React.FC<DropdownProps> = ({
                                     type="button"
                                     className="dropdown-chip__remove"
                                     disabled={disabled}
+                                    onMouseDown={keepInputFocus}
                                     onClick={event => {
                                         event.stopPropagation();
                                         handleRemoveSelectedOption(option);
@@ -957,7 +968,7 @@ export const Dropdown: React.FC<DropdownProps> = ({
                     )}
 
                     {showClearButton && (
-                        <span className="dropdown-action-button dropdown-clear-button">
+                        <span className="dropdown-action-button dropdown-clear-button" onMouseDown={keepInputFocus}>
                             <Button variant="plain" onClick={handleClear} disabled={disabled}>
                                 {clear}
                             </Button>

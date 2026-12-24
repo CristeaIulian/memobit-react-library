@@ -1,4 +1,4 @@
-import { FocusEvent, forwardRef, KeyboardEvent, MouseEvent } from 'react';
+import { FocusEvent, forwardRef, KeyboardEvent, MouseEvent, useImperativeHandle, useRef } from 'react';
 
 import { libMessages } from '../../contexts/LanguageContext/libMessages';
 import { useMessages } from '../../hooks/useLanguage';
@@ -48,8 +48,13 @@ export const InputSearch = forwardRef<HTMLInputElement, InputSearchProps>(
         ref
     ) => {
         const t = useMessages(libMessages);
+        const inputRef = useRef<HTMLInputElement>(null);
+        useImperativeHandle<HTMLInputElement | null, HTMLInputElement | null>(ref, () => inputRef.current, []);
+
+        // The input keeps the focus, so the mobile keyboard stays up for the next search.
         const handleClear = () => {
             onChange?.('');
+            inputRef.current?.focus();
         };
 
         const showClearButton = value && value.length > 0 && !disabled && !readOnly;
@@ -74,11 +79,11 @@ export const InputSearch = forwardRef<HTMLInputElement, InputSearchProps>(
                     readOnly={readOnly}
                     required={required}
                     value={value}
-                    ref={ref}
+                    ref={inputRef}
                 />
                 {showClearButton && (
                     <Tooltip title={t.clearSearch}>
-                        <button type="button" className="input-search__clear" onClick={handleClear}>
+                        <button type="button" className="input-search__clear" onMouseDown={event => event.preventDefault()} onClick={handleClear}>
                             <Icon name="clear" size="sm" />
                         </button>
                     </Tooltip>

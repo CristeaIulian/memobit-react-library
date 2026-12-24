@@ -1,6 +1,7 @@
 import { FC, Fragment, KeyboardEvent, useEffect, useState } from 'react';
 
 import { libMessages } from '../../contexts/LanguageContext/libMessages';
+import { matchesSearch } from '../../helpers/Search';
 import { useMessages } from '../../hooks/useLanguage';
 import { Icon } from '../Icon';
 import { InputSearch } from '../InputSearch';
@@ -55,9 +56,8 @@ export const SideNav: FC<SideNavProps> = ({ nav, appName, options = {} }) => {
     const [query, setQuery] = useState('');
     const [folded, setFolded] = useState(() => (options.collapsibleGroups ? readFolded(appName) : new Set<string>()));
 
-    const needle = query.trim().toLowerCase();
-    const isSearching = needle.length > 0;
-    const matches = isSearching ? nav.filter(item => item.label.toLowerCase().includes(needle) || item.group?.toLowerCase().includes(needle)) : nav;
+    const isSearching = query.trim().length > 0;
+    const matches = nav.filter(item => matchesSearch(query, item.label, item.group));
     // Searching shows every match whatever is folded; a folded group still shows its current section.
     const canFold = options.collapsibleGroups === true && !isSearching;
     const isHidden = (item: AppNavItem) => canFold && item.group !== undefined && folded.has(item.group) && !item.isActive;

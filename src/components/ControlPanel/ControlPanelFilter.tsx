@@ -1,6 +1,7 @@
 import React, { Fragment, useEffect, useMemo, useRef, useState } from 'react';
 
 import { type LibMessages, libMessages } from '../../contexts/LanguageContext/libMessages';
+import { matchesSearch } from '../../helpers/Search';
 import { useMessages } from '../../hooks/useLanguage';
 import { Button } from '../Button';
 import { Chip } from '../Chip';
@@ -477,8 +478,7 @@ const ControlPanelFilterControl: React.FC<ControlPanelFilterControlProps> = ({ f
     }
 
     if (filter.type === 'chips') {
-        const trimmedSearch = chipSearch.trim().toLowerCase();
-        const visibleOptions = filter.searchable && trimmedSearch ? filterOptions.filter(o => o.label.toLowerCase().includes(trimmedSearch)) : filterOptions;
+        const visibleOptions = filter.searchable ? filterOptions.filter(o => matchesSearch(chipSearch, o.label)) : filterOptions;
         return (
             <div className="control-panel__filter-chips-wrap">
                 {filter.searchable && filterOptions.length > 0 && (

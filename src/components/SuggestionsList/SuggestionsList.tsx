@@ -2,6 +2,7 @@ import { useCallback, useMemo, useState } from 'react';
 
 import { libMessages } from '../../contexts/LanguageContext/libMessages';
 import { format2Digits } from '../../helpers/Numbers';
+import { matchesSearch } from '../../helpers/Search';
 import { useMessages } from '../../hooks/useLanguage';
 import { Button } from '../Button';
 import { Icon } from '../Icon';
@@ -52,8 +53,7 @@ export const SuggestionsList = ({ data, label, title, tooltip, enableSearch = fa
     const [sortDirection, setSortDirection] = useState<SortDirection>('asc');
 
     const filteredData = useMemo(() => {
-        if (!searchValue.trim()) return data;
-        return data.filter(item => item.name.toLowerCase().includes(searchValue.toLowerCase()));
+        return data.filter(item => matchesSearch(searchValue, item.name));
     }, [data, searchValue]);
 
     const sortedData = useMemo(() => {

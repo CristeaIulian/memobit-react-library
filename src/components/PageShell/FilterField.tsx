@@ -2,6 +2,7 @@ import { FC, ReactNode, useEffect, useState } from 'react';
 
 import { libMessages } from '../../contexts/LanguageContext/libMessages';
 import { formatDate } from '../../helpers/Datetime';
+import { matchesSearch } from '../../helpers/Search';
 import { useMessages } from '../../hooks/useLanguage';
 import { Chip } from '../Chip';
 import { DatePicker } from '../DatePicker';
@@ -170,9 +171,8 @@ const OptionList: FC<{
     );
 
     if (control === 'search-list') {
-        const needle = query.trim().toLowerCase();
         const picked = spec.options.filter(isSelected);
-        const rest = spec.options.filter(option => !isSelected(option) && (!needle || option.label.toLowerCase().includes(needle)));
+        const rest = spec.options.filter(option => !isSelected(option) && matchesSearch(query, option.label));
         return (
             <div className="filter-field__stack">
                 <InputSearch value={query} placeholder={t.pageSearchOptions(spec.label)} onChange={setQuery} />

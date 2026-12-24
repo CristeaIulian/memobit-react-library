@@ -1,6 +1,7 @@
 import React, { useMemo, useState } from 'react';
 
 import { type LibMessages, libMessages } from '../../contexts/LanguageContext/libMessages';
+import { foldDiacritics } from '../../helpers/Search';
 import { useMessages } from '../../hooks/useLanguage';
 import { InputSearch } from '../InputSearch';
 import { Tooltip } from '../Tooltip';
@@ -760,11 +761,11 @@ export const EmojiPicker: React.FC<EmojiPickerProps> = ({ value, onChange }) => 
 
     const filteredEmojis = useMemo(() => {
         if (!search.trim()) return null;
-        const term = search.toLowerCase();
+        const term = foldDiacritics(search.trim());
         return CATEGORIES.flatMap(cat =>
             cat.emojis.filter(emoji => {
                 const keywords = EMOJI_KEYWORDS[emoji];
-                return keywords?.some(kw => kw.includes(term)) || t.emojiCategories[cat.id].toLowerCase().includes(term);
+                return keywords?.some(kw => foldDiacritics(kw).includes(term)) || foldDiacritics(t.emojiCategories[cat.id]).includes(term);
             })
         );
     }, [search, t]);

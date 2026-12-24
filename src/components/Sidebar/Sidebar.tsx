@@ -1,5 +1,6 @@
 import React, { ReactNode, useState } from 'react';
 
+import { matchesSearch } from '../../helpers/Search';
 import { AppHeader, type AppHeaderProps } from '../AppHeader';
 import { Icon, type IconName } from '../Icon';
 import { InputSearch } from '../InputSearch';
@@ -72,7 +73,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
             ? sections
                   .map(section => ({
                       ...section,
-                      items: section.items.filter(item => item.label.toLowerCase().includes(searchQuery.toLowerCase())),
+                      items: section.items.filter(item => matchesSearch(searchQuery, item.label)),
                   }))
                   .filter(section => section.items.length > 0)
             : sections;
