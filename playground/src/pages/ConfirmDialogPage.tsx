@@ -5,6 +5,7 @@ import { Button, ConfirmDialog } from '../../../src';
 export const ConfirmDialogPage: React.FC = () => {
     const [isConfirmDialogOpen, setConfirmDialogOpen] = useState<boolean>(false);
     const [isConfirmDialogOpen2, setConfirmDialogOpen2] = useState<boolean>(false);
+    const [isCancelFirstOpen, setCancelFirstOpen] = useState<boolean>(false);
     const [isPortalDialogOpen, setPortalDialogOpen] = useState<boolean>(false);
 
     return (
@@ -40,6 +41,21 @@ export const ConfirmDialogPage: React.FC = () => {
                             cancel={{ text: 'Abort', icon: 'clear', variant: 'info', onClick: () => setConfirmDialogOpen2(false) }}
                         />
                         <Button onClick={() => setConfirmDialogOpen2(true)}>Show Confirm Dialog</Button>
+                    </div>
+                </div>
+
+                <div className="showcase-group">
+                    <h3>Keyboard: Enter presses the selected button, Left and Right move between them</h3>
+                    <div className="component-group">
+                        <ConfirmDialog
+                            message="This cannot be undone, so Cancel is selected first."
+                            isOpen={isCancelFirstOpen}
+                            title="Delete permanently?"
+                            defaultButton="cancel"
+                            confirm={{ text: 'Delete', icon: 'delete', onClick: () => setCancelFirstOpen(false) }}
+                            cancel={{ onClick: () => setCancelFirstOpen(false) }}
+                        />
+                        <Button onClick={() => setCancelFirstOpen(true)}>Show Dialog With Cancel Selected</Button>
                     </div>
                 </div>
 

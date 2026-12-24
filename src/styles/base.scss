@@ -15,6 +15,14 @@
 // banding. Set `background-image` long-hand if a per-project override is
 // needed; otherwise omit and let this rule own it.
 
+@use './utilities' as *;
+
+// Every kind of button and link shows when the keyboard is on it. Zero specificity (:where), so a component
+// with its own focus style keeps it.
+:where(button:focus-visible, a:focus-visible, summary:focus-visible, [tabindex]:focus-visible) {
+    @include focus-outline;
+}
+
 html,
 body {
     background: var(--body-background);

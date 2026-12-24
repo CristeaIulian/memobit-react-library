@@ -13,10 +13,20 @@ interface ConfirmDialogProps {
     title: string;
     confirm?: Partial<ExternalButtonConfig>;
     cancel?: Partial<ExternalButtonConfig>;
+    /** The button selected as the dialog opens, which Enter presses. Pass 'cancel' when confirming cannot be undone. */
+    defaultButton?: 'confirm' | 'cancel';
     usePortal?: boolean;
 }
 
-const ConfirmDialog: React.FC<ConfirmDialogProps> = ({ isOpen = false, message, title, confirm, cancel, usePortal = false }: ConfirmDialogProps) => {
+const ConfirmDialog: React.FC<ConfirmDialogProps> = ({
+    isOpen = false,
+    message,
+    title,
+    confirm,
+    cancel,
+    defaultButton = 'confirm',
+    usePortal = false,
+}: ConfirmDialogProps) => {
     const t = useMessages(libMessages);
     const cancelButtonProps = {
         variant: cancel?.variant || 'default',
@@ -34,6 +44,7 @@ const ConfirmDialog: React.FC<ConfirmDialogProps> = ({ isOpen = false, message, 
             size="small"
             className="confirm-dialog"
             usePortal={usePortal}
+            defaultButton={defaultButton === 'cancel' ? 'secondary' : 'primary'}
             primary={{
                 variant: confirm?.variant || 'danger',
                 icon: confirm?.icon || 'checkmark',

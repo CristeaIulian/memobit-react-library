@@ -10,11 +10,18 @@ import { Button, type ExternalButtonConfig } from '../Button';
 import { Icon, IconName } from '../Icon';
 import { Tooltip } from '../Tooltip';
 
+import { isTopmostOverlay, useModalKeyboard } from './useModalKeyboard';
+
 import './Modal.scss';
 
 interface ModalProps {
     children?: ReactNode;
     className?: string;
+    /**
+     * The footer button selected as the modal opens, which Enter presses. A modal with fields in its body starts
+     * with none selected; Left or Right then goes to this one.
+     */
+    defaultButton?: 'primary' | 'secondary' | 'tertiary';
     isOpen: boolean;
     noPadding?: boolean;
     onClose?: () => void;
@@ -37,6 +44,7 @@ interface ModalProps {
 export const Modal: FC<ModalProps> = ({
     children,
     className,
+    defaultButton = 'primary',
     fullHeight = false,
     isOpen,
     noPadding = false,
@@ -56,6 +64,8 @@ export const Modal: FC<ModalProps> = ({
 
     const modalRef = useRef<HTMLDivElement>(null);
     const overlayRef = useRef<HTMLDivElement>(null);
+    const defaultButtonRef = useRef<HTMLButtonElement>(null);
+    useModalKeyboard({ isOpen, overlayRef, modalRef, defaultButtonRef });
 
     // Escape must close only the topmost modal. Every open Modal attaches its
     // own document listener, so without this one keypress closed the whole
@@ -71,8 +81,7 @@ export const Modal: FC<ModalProps> = ({
 
         const handleEscape = (event: KeyboardEvent) => {
             if (event.key !== 'Escape' || !onClose) return;
-            const overlays = document.querySelectorAll('.modal-overlay');
-            if (overlays[overlays.length - 1] !== overlayRef.current) return;
+            if (!isTopmostOverlay(overlayRef.current)) return;
             event.stopPropagation();
             onClose();
         };
@@ -91,6 +100,7 @@ export const Modal: FC<ModalProps> = ({
         <div ref={overlayRef} className="modal-overlay" onClick={onOverlayClick}>
             <div
                 ref={modalRef}
+                tabIndex={-1}
                 className={`modal modal--${size} ${fullHeight ? 'modal--full-height' : ''} ${className || ''} ${effectClass}`}
                 onClick={e => e.stopPropagation()}
             >
@@ -106,12 +116,19 @@ export const Modal: FC<ModalProps> = ({
                 {hasFooter && (
                     <div className="modal__footer">
                         {tertiary && (
-                            <Button variant={tertiary.variant || 'default'} icon={tertiary.icon} onClick={tertiary.onClick} disabled={tertiary.disabled}>
+                            <Button
+                                ref={defaultButton === 'tertiary' ? defaultButtonRef : undefined}
+                                variant={tertiary.variant || 'default'}
+                                icon={tertiary.icon}
+                                onClick={tertiary.onClick}
+                                disabled={tertiary.disabled}
+                            >
                                 {tertiary.text}
                             </Button>
                         )}
                         {secondary && (
                             <Button
+                                ref={defaultButton === 'secondary' ? defaultButtonRef : undefined}
                                 variant={secondary.variant || 'default'}
                                 icon={secondary.icon || 'clear'}
                                 onClick={secondary.onClick}
@@ -122,6 +139,7 @@ export const Modal: FC<ModalProps> = ({
                         )}
                         {primary && (
                             <Button
+                                ref={defaultButton === 'primary' ? defaultButtonRef : undefined}
                                 variant={primary.variant || 'success'}
                                 icon={primary.icon || 'checkmark'}
                                 onClick={primary.onClick}

@@ -30,6 +30,12 @@
     flex-wrap: wrap;
 }
 
+// The selected state of anything pressable. Outside the element, so it shows on every button colour.
+@mixin focus-outline {
+    outline: var(--spacing-2) solid var(--body-accent-color);
+    outline-offset: var(--spacing-2);
+}
+
 // Typography
 @mixin text-truncate {
     overflow: hidden;

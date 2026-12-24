@@ -20,6 +20,12 @@
         &:only-child {
             border-radius: var(--radius-sm);
         }
+
+        // Joined buttons: the outline goes over the neighbours, not under them.
+        &:focus-visible {
+            position: relative;
+            z-index: 1;
+        }
     }
 
     &--cards {

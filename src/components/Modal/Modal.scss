@@ -34,6 +34,11 @@
     -webkit-overflow-scrolling: touch;
     touch-action: pan-y;
 
+    // Focused as it opens when no button is, so the keyboard acts here and not on the page behind.
+    &:focus {
+        outline: none;
+    }
+
     &:hover {
         box-shadow: var(--modal-box-shadow-hover);
     }
@@ -91,6 +96,14 @@
         justify-content: flex-end;
         border-top: var(--spacing-1) solid var(--modal-border-color);
         flex-shrink: 0;
+
+        // The selected button shows even when a mouse click opened the modal, since Enter presses it.
+        // Not on touch screens, which have no Enter.
+        @media (hover: hover) {
+            .button:focus {
+                @include focus-outline;
+            }
+        }
     }
 
     &--small {
