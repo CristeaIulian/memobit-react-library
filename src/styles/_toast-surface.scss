@@ -1,0 +1,7 @@
+// A toast floats over the page. Its tint and the theme's modal color may both be translucent,
+// so the page's opaque base color goes under them and the content never shows through.
+@mixin toast-surface {
+    background:
+        linear-gradient(var(--toast-tint), var(--toast-tint)), linear-gradient(var(--modal-background-color), var(--modal-background-color)),
+        var(--body-background-base, transparent);
+}

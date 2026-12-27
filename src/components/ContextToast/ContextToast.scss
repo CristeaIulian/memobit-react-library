@@ -1,3 +1,5 @@
+@use '../../styles/toast-surface' as *;
+
 // ContextToast Container Positioning
 .toast-container {
     position: fixed;
@@ -73,29 +75,30 @@
     margin-top: var(--spacing-8);
     padding: var(--spacing-12) var(--spacing-16);
     border-radius: var(--radius-sm);
+    @include toast-surface;
     box-shadow: 0 var(--spacing-2) var(--spacing-8) rgba(0, 0, 0, 0.15);
     animation: toast-in 0.3s ease-out forwards;
 
     &--info {
-        background: linear-gradient(var(--toast-info-background-color), var(--toast-info-background-color)), var(--modal-background-color);
+        --toast-tint: var(--toast-info-background-color);
         color: var(--toast-info-color);
         border-left: var(--spacing-4) solid var(--toast-info-border-color);
     }
 
     &--success {
-        background: linear-gradient(var(--toast-success-background-color), var(--toast-success-background-color)), var(--modal-background-color);
+        --toast-tint: var(--toast-success-background-color);
         color: var(--toast-success-color);
         border-left: var(--spacing-4) solid var(--toast-success-border-color);
     }
 
     &--warning {
-        background: linear-gradient(var(--toast-warning-background-color), var(--toast-warning-background-color)), var(--modal-background-color);
+        --toast-tint: var(--toast-warning-background-color);
         color: var(--toast-warning-color);
         border-left: var(--spacing-4) solid var(--toast-warning-border-color);
     }
 
     &--danger {
-        background: linear-gradient(var(--toast-danger-background-color), var(--toast-danger-background-color)), var(--modal-background-color);
+        --toast-tint: var(--toast-danger-background-color);
         color: var(--toast-danger-color);
         border-left: var(--spacing-4) solid var(--toast-danger-border-color);
     }
