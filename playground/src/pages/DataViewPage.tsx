@@ -3,6 +3,7 @@ import React, { useMemo, useState } from 'react';
 import { Badge, Button, DataView, type DataViewColumn, type DataViewDisplayMode, InputSearch, type SortDirection, ToggleButtons } from '../../../src';
 
 import { DataViewMotionDemo } from './DataViewMotionDemo';
+import { DataViewRowActionsDemo } from './DataViewRowActionsDemo';
 
 // ── Basic example ───────────────────────────────────────────────────────────
 
@@ -186,6 +187,8 @@ export const DataViewPage: React.FC = () => {
             </p>
 
             <DataViewMotionDemo />
+
+            <DataViewRowActionsDemo />
 
             {/* Filters + Sorting */}
             <section className="page-section">

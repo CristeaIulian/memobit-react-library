@@ -6,8 +6,11 @@
 // ─────────────────────────────────────────────────────────────────────────────
 
 .timeline-markers {
+    // The room the markers take, left of the content.
+    --timeline-markers-gutter: var(--spacing-100);
+
     position: relative;
-    margin-left: var(--spacing-100);
+    margin-left: var(--timeline-markers-gutter);
 
     // ── Track ─────────────────────────────────────────────────────────────────
     &__track {
@@ -103,7 +106,7 @@
 // ── Tablet ────────────────────────────────────────────────────────────────────
 @include not-desktop {
     .timeline-markers {
-        margin-left: var(--spacing-80);
+        --timeline-markers-gutter: var(--spacing-80);
 
         &__track {
             left: calc(-1 * var(--spacing-12));
@@ -140,7 +143,7 @@
 // ── Mobile ────────────────────────────────────────────────────────────────────
 @include mobile {
     .timeline-markers {
-        margin-left: 0;
+        --timeline-markers-gutter: 0px;
 
         // Hide vertical timeline on mobile
         &__track,

@@ -320,12 +320,52 @@
         overflow: visible;
     }
 
-    // Wraps instead of widening the table past actionsWidth: in timeline mode the wrapper doesn't scroll,
-    // so a row with many buttons would push the table out of its card.
+    // Always one line, at its full width: a row with many buttons widens the table, which scrolls, instead
+    // of growing tall. max-content also keeps a wrapper that an app puts around its buttons from wrapping.
     &__table-actions {
         display: flex;
-        flex-wrap: wrap;
         gap: var(--spacing-8);
+        min-width: 100%;
+        width: max-content;
+    }
+
+    // Where the table is wider than its card, it scrolls under the row buttons, which stay in sight.
+    // On a phone they would cover most of the table, so there they scroll along with it.
+    @include not-mobile {
+        .data-view__actions-header,
+        .data-view__actions-cell,
+        .data-view__actions-filter {
+            position: sticky;
+            // One pixel past the edge: with fractional screen scaling, text shows through a gap there otherwise.
+            right: calc(-1 * var(--spacing-1));
+            z-index: 1;
+
+            &::before,
+            &::after {
+                content: '';
+                inset: 0;
+                pointer-events: none;
+                position: absolute;
+                z-index: -1;
+            }
+
+            // Card and row colours can be see-through, so a solid layer first hides what scrolls below...
+            &::before {
+                background: linear-gradient(var(--card-background-color) 0 0), var(--body-background-base, var(--card-background-color));
+            }
+
+            // ...and the cell's own colour, with the highlight flash, is drawn again on top of it.
+            &::after {
+                background: inherit;
+                box-shadow: inherit;
+            }
+        }
+
+        // The row's colour (hover, selected, pinned, or one set by the app), handed on to the layer above.
+        // Kept weak with :where, so an app that colours a row through its cells (`.my-row td`) still wins.
+        :where(&) .data-view__actions-cell {
+            background: inherit;
+        }
     }
 
     // Card mode
@@ -558,9 +598,23 @@
     }
 }
 
-// When timeline is active, allow markers to overflow into the left margin
+// The markers hang in the margin left of the card, so in timeline mode a box around the card scrolls instead
+// of the card itself. It reaches over that margin, or it would cut the markers off.
 .timeline-markers .data-view__wrapper {
     overflow: visible;
+}
+
+.data-view__timeline-scroll {
+    margin-left: calc(-1 * var(--timeline-markers-gutter));
+    overflow-x: auto;
+    padding-left: var(--timeline-markers-gutter);
+}
+
+// As wide as the table needs, so the card's border goes around all of it.
+.data-view__timeline-content {
+    min-width: 100%;
+    position: relative;
+    width: min-content;
 }
 
 // The timeline wraps the table and its pagination, so it takes over `.data-view`'s column and gap;

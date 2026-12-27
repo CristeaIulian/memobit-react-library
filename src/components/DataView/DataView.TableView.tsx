@@ -286,7 +286,7 @@ export function TableView<T>({
                                     {column.filter ?? null}
                                 </td>
                             ))}
-                            {actions && <td className="data-view__filter-cell data-view__filter-cell--spacer" />}
+                            {actions && <td className="data-view__filter-cell data-view__filter-cell--spacer data-view__actions-filter" />}
                         </tr>
                     )}
                 </thead>

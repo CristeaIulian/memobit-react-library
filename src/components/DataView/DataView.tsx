@@ -536,42 +536,55 @@ export function DataView<T>({
     const tableColumns = columns.filter(col => !col.hideInTable && !(isMobile && col.hideInMobile));
     const showTimeline = timeline && tableTimelineMarkers.size > 0;
 
+    const tableCard = (
+        <div className="data-view__wrapper">
+            <TableView
+                data={pagedData}
+                columns={tableColumns}
+                rowKey={resolvedRowKey}
+                columnWidths={columnWidths}
+                onResizeStart={handleResizeStart}
+                sortKey={sortKey}
+                sortDirection={sortDirection}
+                onToggleSort={toggleSort}
+                hasFilters={hasFilters}
+                showTimeline={Boolean(showTimeline)}
+                timelineMarkers={tableTimelineMarkers}
+                selectable={selectable}
+                selectedIds={selectedIds}
+                allVisibleSelected={allVisibleSelected}
+                someVisibleSelected={someVisibleSelected}
+                onToggleVisibleSelection={toggleVisibleSelection}
+                onToggleSelect={toggleRowSelection}
+                pinnedSet={pinnedSet}
+                actions={actions}
+                actionsWidth={actionsWidth}
+                onRowClick={onRowClick}
+                rowHref={rowHref}
+                rowClassName={rowClassName}
+                rowDetail={rowDetail}
+                empty={empty}
+                groups={computedGroups}
+                group={group}
+                collapsedGroups={collapsedGroups}
+                onToggleGroup={toggleGroup}
+            />
+        </div>
+    );
+
     const tableContent = (
         <>
             {topControlsNode}
-            <div className="data-view__wrapper">
-                <TableView
-                    data={pagedData}
-                    columns={tableColumns}
-                    rowKey={resolvedRowKey}
-                    columnWidths={columnWidths}
-                    onResizeStart={handleResizeStart}
-                    sortKey={sortKey}
-                    sortDirection={sortDirection}
-                    onToggleSort={toggleSort}
-                    hasFilters={hasFilters}
-                    showTimeline={Boolean(showTimeline)}
-                    timelineMarkers={tableTimelineMarkers}
-                    selectable={selectable}
-                    selectedIds={selectedIds}
-                    allVisibleSelected={allVisibleSelected}
-                    someVisibleSelected={someVisibleSelected}
-                    onToggleVisibleSelection={toggleVisibleSelection}
-                    onToggleSelect={toggleRowSelection}
-                    pinnedSet={pinnedSet}
-                    actions={actions}
-                    actionsWidth={actionsWidth}
-                    onRowClick={onRowClick}
-                    rowHref={rowHref}
-                    rowClassName={rowClassName}
-                    rowDetail={rowDetail}
-                    empty={empty}
-                    groups={computedGroups}
-                    group={group}
-                    collapsedGroups={collapsedGroups}
-                    onToggleGroup={toggleGroup}
-                />
-            </div>
+            {showTimeline ? (
+                <div className="data-view__timeline-scroll">
+                    <div className="data-view__timeline-content">
+                        <div className="timeline-markers__track" />
+                        {tableCard}
+                    </div>
+                </div>
+            ) : (
+                tableCard
+            )}
 
             {paginationNode}
         </>
@@ -579,14 +592,7 @@ export function DataView<T>({
 
     return (
         <div className={`data-view${className ? ` ${className}` : ''}`} ref={rootRef}>
-            {showTimeline ? (
-                <div className="timeline-markers">
-                    <div className="timeline-markers__track" />
-                    {tableContent}
-                </div>
-            ) : (
-                tableContent
-            )}
+            {showTimeline ? <div className="timeline-markers">{tableContent}</div> : tableContent}
         </div>
     );
 }
