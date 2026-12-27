@@ -336,9 +336,10 @@
         .data-view__actions-cell,
         .data-view__actions-filter {
             position: sticky;
-            // One pixel past the edge: with fractional screen scaling, text shows through a gap there otherwise.
-            right: calc(-1 * var(--spacing-1));
-            z-index: 1;
+            // Just past the edge: with fractional screen scaling, text shows through a gap there otherwise.
+            right: calc(-1 * var(--spacing-2));
+            // Above the layers inside other cells (the knob of a ToggleSwitch is on 2).
+            z-index: 3;
 
             &::before,
             &::after {
@@ -359,6 +360,12 @@
                 background: inherit;
                 box-shadow: inherit;
             }
+        }
+
+        // A list opened from a row's own controls must cover the actions of the rows around it.
+        .data-view__actions-cell:focus-within,
+        .data-view__actions-cell:has(.dropdown-menu) {
+            z-index: 4;
         }
 
         // The row's colour (hover, selected, pinned, or one set by the app), handed on to the layer above.
