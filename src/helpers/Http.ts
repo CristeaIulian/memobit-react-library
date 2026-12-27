@@ -111,10 +111,27 @@ export const readErrorMessage = async (response: Response): Promise<string> => {
 
 const isAbortError = (error: unknown): boolean => error instanceof DOMException && error.name === 'AbortError';
 
-// What a bare fetch() throws when the server can't be reached: Chrome, Firefox and Safari.
-const NETWORK_FAILURE_MESSAGE = /^(Failed to fetch|NetworkError when attempting to fetch resource\.?|Load failed)$/;
+// What fetch(), or reading its response, throws when the server can't be reached: Chrome (the first two), Firefox and Safari.
+const NETWORK_FAILURE_MESSAGE = /^(Failed to fetch|network error|NetworkError when attempting to fetch resource\.?|Load failed)$/;
 
 const isNetworkFailure = (error: unknown): boolean => error instanceof TypeError && NETWORK_FAILURE_MESSAGE.test(error.message);
+
+const LEAVING_PAGE_GRACE_MS = 1000;
+
+/**
+ * Warns about a request that could not reach the server, unless the page is being left: the browser then
+ * cancels every open request, and each one fails like a lost connection, just before `pagehide`.
+ */
+export const warnUnlessLeavingPage = (message: string, context?: ErrorReportContext): void => {
+    const cancel = (): void => clearTimeout(timer);
+    const timer = setTimeout(() => {
+        window.removeEventListener('pagehide', cancel);
+        logger.warn(message, context);
+    }, LEAVING_PAGE_GRACE_MS);
+
+    // A page kept in the back/forward cache would otherwise run the timer when the user returns to it.
+    window.addEventListener('pagehide', cancel, { once: true });
+};
 
 /**
  * For the catch around an API call: reports `error` unless it is an `ApiError` (the client and
@@ -127,7 +144,7 @@ export const logUnexpectedError = (message: string, error: unknown, context?: Er
         return;
     }
     if (isNetworkFailure(error)) {
-        logger.warn(message, { ...context, error: String(error) });
+        warnUnlessLeavingPage(message, { ...context, error: String(error) });
         return;
     }
     logger.error(message, error, context);
@@ -170,6 +187,11 @@ export const createApiClient = ({ baseUrl, loginPath = '/login' }: ApiClientConf
         // Never the query string: it can carry search terms or tokens.
         const requestContext = { method, path: path.split('?')[0] };
 
+        const unreachable = (): ApiError => {
+            warnUnlessLeavingPage('API request could not reach the server', requestContext);
+            return new ApiError('Could not reach the server', 0);
+        };
+
         let response: Response;
         try {
             response = await fetch(buildUrl(path), {
@@ -182,8 +204,7 @@ export const createApiClient = ({ baseUrl, loginPath = '/login' }: ApiClientConf
             if (isAbortError(error)) {
                 throw error;
             }
-            logger.warn('API request could not reach the server', requestContext);
-            throw new ApiError('Could not reach the server', 0);
+            throw unreachable();
         }
 
         if (response.status === HttpStatus.Unauthorized && !window.location.pathname.startsWith(loginPath)) {
@@ -210,6 +231,13 @@ export const createApiClient = ({ baseUrl, loginPath = '/login' }: ApiClientConf
         try {
             return (await response.json()) as T;
         } catch (error) {
+            if (isAbortError(error)) {
+                throw error;
+            }
+            // The connection was lost halfway through the response.
+            if (isNetworkFailure(error)) {
+                throw unreachable();
+            }
             logger.error('API response was not valid JSON', error, { ...requestContext, status: response.status });
             throw error;
         }

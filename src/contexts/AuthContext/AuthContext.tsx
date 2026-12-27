@@ -2,7 +2,7 @@ import React, { useCallback, useEffect, useState } from 'react';
 
 import { logger } from '@memobit/core';
 
-import { buildRequestHeaders, HttpMethod } from '../../helpers/Http';
+import { buildRequestHeaders, HttpMethod, warnUnlessLeavingPage } from '../../helpers/Http';
 import type { AuthConfig, LoginCredentials, LoginOutcome, LoginResponse, User, VerifyResponse } from '../../types/auth.types';
 
 import { AuthContext } from './AuthContext.context';
@@ -38,7 +38,7 @@ export function AuthProvider({ children, config }: AuthProviderProps) {
                 }
             } catch (error) {
                 // Only a network failure lands here; a missing session is a non-ok response.
-                logger.warn('Auth check could not reach the server', { error: String(error) });
+                warnUnlessLeavingPage('Auth check could not reach the server', { error: String(error) });
             } finally {
                 setIsLoading(false);
             }
