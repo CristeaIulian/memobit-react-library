@@ -3,6 +3,7 @@ import { FC, MouseEvent, ReactElement, ReactNode, useCallback, useEffect, useRef
 import { createPortal } from 'react-dom';
 
 import { libMessages } from '../../contexts/LanguageContext/libMessages';
+import { playExitAnimation } from '../../helpers/playExitAnimation';
 import { useBodyScrollLock } from '../../hooks/useBodyScrollLock';
 import { useComponentEffect } from '../../hooks/useComponentEffect';
 import { useMessages } from '../../hooks/useLanguage';
@@ -10,7 +11,6 @@ import { Button, type ExternalButtonConfig } from '../Button';
 import { Icon, IconName } from '../Icon';
 import { Tooltip } from '../Tooltip';
 
-import { playModalExit } from './playModalExit';
 import { isTopmostOverlay, useModalKeyboard } from './useModalKeyboard';
 
 import './Modal.scss';
@@ -74,7 +74,7 @@ export const Modal: FC<ModalProps> = ({
 
         return () => {
             overlayRef.current = null;
-            playModalExit(overlay);
+            playExitAnimation(overlay, 'modal-overlay--leaving');
         };
     }, []);
 

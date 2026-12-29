@@ -15,7 +15,7 @@
     // The overlay fades with the modal inside it, so the modal itself only has to move.
     animation: modal-overlay-in var(--motion-duration-enter) var(--motion-easing);
 
-    // Closed already: playModalExit keeps it on screen until this fade ends.
+    // Closed already: playExitAnimation keeps it on screen until this fade ends.
     &--leaving {
         animation: modal-overlay-out var(--motion-duration-exit) var(--motion-easing-exit) forwards;
 

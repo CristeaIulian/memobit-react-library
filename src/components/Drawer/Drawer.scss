@@ -11,10 +11,14 @@
     background: var(--backdrop-color);
     z-index: 1000;
     backdrop-filter: var(--drawer-overlay-backdrop-filter);
-    animation: fadeIn 0.3s ease;
+    animation: fadeIn var(--motion-duration-move) var(--motion-easing);
     // Fades with a sheet being dragged away.
     transition: opacity var(--transition-fast);
     -webkit-backdrop-filter: var(--drawer-overlay-backdrop-filter);
+
+    &--leaving {
+        animation: drawerFadeOut var(--motion-duration-move) var(--motion-easing-exit) forwards;
+    }
 }
 
 .drawer {
@@ -43,7 +47,7 @@
     min-height: 0;
     overflow: hidden;
     box-shadow: var(--drawer-shadow);
-    animation: drawerSlideIn 0.3s ease;
+    animation: drawerSlideIn var(--motion-duration-move) var(--motion-easing);
 
     &--left {
         left: 0;
@@ -100,6 +104,31 @@
                 flex: 1;
                 justify-content: center;
             }
+        }
+    }
+
+    // Closed already: playExitAnimation keeps it on screen until it has slid out. It starts from where it is, so a
+    // sheet dragged away does not jump back first.
+    &--leaving {
+        animation: drawerSlideOut var(--motion-duration-move) var(--motion-easing-exit) forwards;
+
+        &.drawer--bottom {
+            animation-name: drawerSlideDown;
+        }
+
+        // A transform would shift a modal or drawer open inside this one, which is fixed to the screen.
+        &:has(.modal-overlay, .drawer) {
+            animation-name: drawerFadeOut;
+        }
+
+        // Putting the drawer back restarts every animation inside it, so the content would fade in again on its way out.
+        * {
+            animation: none !important;
+        }
+
+        // It reloads when put back.
+        iframe {
+            visibility: hidden;
         }
     }
 
@@ -222,6 +251,24 @@
     }
     to {
         transform: translateX(0);
+    }
+}
+
+@keyframes drawerFadeOut {
+    to {
+        opacity: 0;
+    }
+}
+
+@keyframes drawerSlideOut {
+    to {
+        transform: translateX(var(--drawer-slide-offset));
+    }
+}
+
+@keyframes drawerSlideDown {
+    to {
+        transform: translateY(100%);
     }
 }
 
