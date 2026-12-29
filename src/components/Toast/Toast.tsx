@@ -1,6 +1,7 @@
 import { FC, useEffect } from 'react';
 
 import { libMessages } from '../../contexts/LanguageContext/libMessages';
+import { useExitAnimation } from '../../hooks/useExitAnimation';
 import { useMessages } from '../../hooks/useLanguage';
 import { Icon } from '../Icon';
 import { Tooltip } from '../Tooltip';
@@ -37,6 +38,7 @@ export const Toast: FC<ToastProps> = ({
     action,
 }: ToastProps) => {
     const t = useMessages(libMessages);
+    const attachToast = useExitAnimation<HTMLDivElement>('toast--leaving');
     useEffect(() => {
         const timer = setTimeout(() => {
             onClose();
@@ -46,7 +48,7 @@ export const Toast: FC<ToastProps> = ({
     }, [onClose, timeout]);
 
     return (
-        <div className={`toast toast--fixed toast-${type} toast--${position}`}>
+        <div ref={attachToast} className={`toast toast--fixed toast-${type} toast--${position}`}>
             <span className="toast__message">{message}</span>
             {action && (
                 <button className="toast__action" onClick={action.onClick}>

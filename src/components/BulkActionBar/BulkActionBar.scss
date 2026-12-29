@@ -13,6 +13,23 @@
     border-radius: var(--radius);
     box-shadow: 0 4px 16px rgba(0, 0, 0, 0.18);
     z-index: 10;
+    animation: bulk-action-bar-in var(--motion-duration-enter) var(--motion-easing);
+
+    &--leaving {
+        animation: bulk-action-bar-out var(--motion-duration-quick) var(--motion-easing-exit) forwards;
+    }
+
+    @keyframes bulk-action-bar-in {
+        from {
+            opacity: 0;
+        }
+    }
+
+    @keyframes bulk-action-bar-out {
+        to {
+            opacity: 0;
+        }
+    }
 
     &--bottom {
         bottom: 0;

@@ -6,6 +6,7 @@ import { createPortal } from 'react-dom';
 import { libMessages } from '../../contexts/LanguageContext/libMessages';
 import { foldDiacritics, getSearchMatchRank } from '../../helpers/Search';
 import { breakpoints } from '../../hooks/useBreakpoint';
+import { useExitAnimation } from '../../hooks/useExitAnimation';
 import { useMessages } from '../../hooks/useLanguage';
 import { Button } from '../Button';
 import { Icon, type IconName } from '../Icon';
@@ -130,6 +131,7 @@ export const Dropdown: React.FC<DropdownProps> = ({
     const optionsRef = useRef<(HTMLLIElement | null)[]>([]);
     const inputRef = useRef<HTMLInputElement>(null);
     const menuRef = useRef<HTMLDivElement>(null);
+    const attachMenu = useExitAnimation('dropdown-menu--leaving', menuRef);
     const uid = useId();
     const inputId = id ?? `dropdown-${uid}`;
     // Typing either filters the list (searchable) or names a new value (allowCustomValue)
@@ -421,8 +423,7 @@ export const Dropdown: React.FC<DropdownProps> = ({
             if (dropdownRef.current && !dropdownRef.current.contains(event.target as Node)) {
                 // For portal, also check if click is inside the portal menu
                 if (usePortal && isOpen) {
-                    const portalMenu = document.querySelector('.dropdown-menu--portal');
-                    if (portalMenu && portalMenu.contains(event.target as Node)) {
+                    if (menuRef.current?.contains(event.target as Node)) {
                         return;
                     }
                 }
@@ -797,7 +798,7 @@ export const Dropdown: React.FC<DropdownProps> = ({
 
         const menuContent = (
             <div
-                ref={menuRef}
+                ref={attachMenu}
                 className={`dropdown-menu ${usePortal ? 'dropdown-menu--portal' : ''} ${shouldOpenUpward ? 'dropdown-menu--upward' : ''}`}
                 style={
                     usePortal

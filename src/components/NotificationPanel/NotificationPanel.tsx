@@ -3,6 +3,7 @@ import { type CSSProperties, type FC, type ReactElement, useEffect, useRef, useS
 import { createPortal } from 'react-dom';
 
 import { libMessages } from '../../contexts/LanguageContext/libMessages';
+import { useExitAnimation } from '../../hooks/useExitAnimation';
 import { useMessages } from '../../hooks/useLanguage';
 
 import './NotificationPanel.scss';
@@ -41,6 +42,7 @@ export const NotificationPanel: FC<NotificationPanelProps> = ({
     const [panelStyle, setPanelStyle] = useState<CSSProperties>({ opacity: 0 });
     const buttonRef = useRef<HTMLButtonElement>(null);
     const panelRef = useRef<HTMLDivElement>(null);
+    const attachPanel = useExitAnimation('NotificationPanel__panel--leaving', panelRef);
 
     const hasCritical = items.some(a => a.severity === 'critical');
 
@@ -101,7 +103,7 @@ export const NotificationPanel: FC<NotificationPanelProps> = ({
                 createPortal(
                     <>
                         <div className="NotificationPanel__backdrop" onClick={() => setIsOpen(false)} />
-                        <div ref={panelRef} className="NotificationPanel__panel" style={panelStyle}>
+                        <div ref={attachPanel} className="NotificationPanel__panel" style={panelStyle}>
                             <h4 className="NotificationPanel__title">{panelTitle}</h4>
                             {items.length === 0 ? (
                                 <p className="NotificationPanel__empty">{emptyMessage}</p>

@@ -13,14 +13,23 @@
     font-size: var(--font-size-sm);
     max-width: min(var(--popover-max-width), calc(100vw - var(--spacing-40)));
     min-width: 120px;
-    opacity: 0;
-    transform: scale(0.95);
-    animation: popover-appear 0.2s ease-out forwards;
+    animation: popover-appear var(--motion-duration-exit) var(--motion-easing);
+
+    &--leaving {
+        animation: popover-disappear var(--motion-duration-quick) var(--motion-easing-exit) forwards;
+    }
 
     @keyframes popover-appear {
+        from {
+            opacity: 0;
+            transform: scale(0.95);
+        }
+    }
+
+    @keyframes popover-disappear {
         to {
-            opacity: 1;
-            transform: scale(1);
+            opacity: 0;
+            transform: scale(0.95);
         }
     }
 

@@ -343,6 +343,8 @@ export { useAuth } from './hooks/useAuth';
 export { useBodyScrollLock } from './hooks/useBodyScrollLock';
 export { type Breakpoint, breakpoints, useBreakpoint } from './hooks/useBreakpoint';
 export { useComponentEffect } from './hooks/useComponentEffect';
+export { useExitAnimation } from './hooks/useExitAnimation';
+export { type AppFullscreenOptions } from './hooks/useFullscreenMenuItem';
 export { useLanguage, useLanguageMenuItem, useMessages } from './hooks/useLanguage';
 export {
     LIST_MOTION_KEY_ATTRIBUTE,

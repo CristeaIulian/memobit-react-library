@@ -368,6 +368,24 @@
     max-height: 240px;
     overflow-x: hidden;
     overflow-y: auto;
+    // Only a fade: the menu is measured as it opens, and a transform would throw that off.
+    animation: dropdown-menu-in var(--motion-duration-quick) var(--motion-easing);
+
+    &--leaving {
+        animation: dropdown-menu-out var(--motion-duration-quick) var(--motion-easing-exit) forwards;
+    }
+
+    @keyframes dropdown-menu-in {
+        from {
+            opacity: 0;
+        }
+    }
+
+    @keyframes dropdown-menu-out {
+        to {
+            opacity: 0;
+        }
+    }
 
     &--portal {
         margin-top: var(--spacing-4);

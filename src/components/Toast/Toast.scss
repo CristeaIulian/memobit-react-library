@@ -17,6 +17,10 @@
         display: flex;
         align-items: center;
         gap: var(--spacing-16);
+
+        &.toast--leaving {
+            animation: toast-fade-out var(--motion-duration-exit) var(--motion-easing-exit) forwards;
+        }
     }
 
     &.toast--top-left {
@@ -122,6 +126,12 @@
         --toast-tint: var(--toast-info-background-color);
         border-color: var(--toast-info-border-color);
         color: var(--toast-info-color);
+    }
+}
+
+@keyframes toast-fade-out {
+    to {
+        opacity: 0;
     }
 }
 

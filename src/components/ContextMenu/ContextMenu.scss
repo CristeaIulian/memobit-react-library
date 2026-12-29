@@ -4,6 +4,10 @@
     background-color: var(--backdrop-color);
     opacity: 0.2;
     animation: contextMenuBackdropFadeIn 0.2s ease;
+
+    &--leaving {
+        animation: context-menu-backdrop-out var(--motion-duration-exit) var(--motion-easing-exit) forwards;
+    }
 }
 
 .memobit-context-menu {
@@ -31,6 +35,23 @@
     &--visible {
         opacity: 1;
         transform: translateY(0);
+    }
+
+    &--leaving {
+        animation: context-menu-out var(--motion-duration-exit) var(--motion-easing-exit) forwards;
+    }
+}
+
+@keyframes context-menu-out {
+    to {
+        opacity: 0;
+        transform: translateY(-10px);
+    }
+}
+
+@keyframes context-menu-backdrop-out {
+    to {
+        opacity: 0;
     }
 }
 

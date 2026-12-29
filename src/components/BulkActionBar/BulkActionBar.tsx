@@ -1,6 +1,7 @@
 import React, { type ReactNode } from 'react';
 
 import { libMessages } from '../../contexts/LanguageContext/libMessages';
+import { useExitAnimation } from '../../hooks/useExitAnimation';
 import { useMessages } from '../../hooks/useLanguage';
 import { Button, type ButtonVariant } from '../Button';
 import { type IconName } from '../Icon';
@@ -53,6 +54,7 @@ export const BulkActionBar: React.FC<BulkActionBarProps> = ({
 }) => {
     const t = useMessages(libMessages);
     const clearLabel = clearLabelProp ?? t.clear;
+    const attachBar = useExitAnimation<HTMLDivElement>('memobit-bulk-action-bar--leaving');
     const shouldRender = visible ?? selectionCount > 0;
     if (!shouldRender) return null;
 
@@ -61,7 +63,7 @@ export const BulkActionBar: React.FC<BulkActionBarProps> = ({
     const displayLabel: ReactNode = progress ? formatProgress(progress) : (label ?? t.pageSelectedCount(selectionCount));
 
     return (
-        <div className={rootClassName}>
+        <div ref={attachBar} className={rootClassName}>
             <div className="memobit-bulk-action-bar__label">{displayLabel}</div>
             <div className="memobit-bulk-action-bar__actions">
                 {actions.map(action => (

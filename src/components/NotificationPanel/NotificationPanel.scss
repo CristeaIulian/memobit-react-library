@@ -50,6 +50,18 @@
         border-radius: var(--radius);
         box-shadow: var(--card-box-shadow);
         padding: var(--spacing-12);
+        // Hidden until it has been placed under its button, then it fades in.
+        transition: opacity var(--motion-duration-exit) var(--motion-easing);
+
+        &--leaving {
+            animation: notification-panel-out var(--motion-duration-quick) var(--motion-easing-exit) forwards;
+        }
+    }
+
+    @keyframes notification-panel-out {
+        to {
+            opacity: 0;
+        }
     }
 
     &__title {

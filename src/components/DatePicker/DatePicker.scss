@@ -98,6 +98,9 @@
         box-sizing: border-box;
         max-height: calc(100vh - var(--spacing-32));
         overflow-y: auto;
+        // Only a fade: the panel is measured as it opens, and a transform would throw that off.
+        animation: datepicker-in var(--motion-duration-quick) var(--motion-easing);
+
         // Portaled to document.body, so it must outrank Drawer (1001) and any
         // other portaled menus that share document.body as their host.
         z-index: 1100;
@@ -117,8 +120,25 @@
         }
     }
 
+    &__dropdown--leaving {
+        animation: datepicker-out var(--motion-duration-quick) var(--motion-easing-exit) forwards;
+    }
+
+    @keyframes datepicker-in {
+        from {
+            opacity: 0;
+        }
+    }
+
+    @keyframes datepicker-out {
+        to {
+            opacity: 0;
+        }
+    }
+
     &__dropdown--inline {
         position: static;
+        animation: none;
         margin-top: var(--spacing-12);
         padding-top: var(--spacing-16);
         box-shadow: none;

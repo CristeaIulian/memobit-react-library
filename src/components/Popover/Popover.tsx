@@ -2,6 +2,8 @@ import { CSSProperties, FC, ReactNode, useCallback, useEffect, useRef, useState 
 
 import { createPortal } from 'react-dom';
 
+import { useExitAnimation } from '../../hooks/useExitAnimation';
+
 import './Popover.scss';
 
 type Placement = 'top' | 'bottom' | 'left' | 'right' | 'auto';
@@ -36,6 +38,7 @@ const DEFAULT_OFFSET = 8;
 
 export const Popover: FC<PopoverProps> = ({ children, visible, onClose, anchorEl, offset = DEFAULT_OFFSET, placement = 'auto' }) => {
     const popoverRef = useRef<HTMLDivElement>(null);
+    const attachPopover = useExitAnimation('simple-popover--leaving', popoverRef);
     const animationFrameRef = useRef<number | null>(null);
     const [position, setPosition] = useState<Position>({
         top: 0,
@@ -193,7 +196,7 @@ export const Popover: FC<PopoverProps> = ({ children, visible, onClose, anchorEl
 
     const content = (
         <div
-            ref={popoverRef}
+            ref={attachPopover}
             className={`simple-popover simple-popover--${position.placement}`}
             style={{
                 position: 'fixed',

@@ -1,11 +1,11 @@
-import { FC, MouseEvent, ReactElement, ReactNode, useCallback, useEffect, useRef } from 'react';
+import { FC, MouseEvent, ReactElement, ReactNode, useEffect, useRef } from 'react';
 
 import { createPortal } from 'react-dom';
 
 import { libMessages } from '../../contexts/LanguageContext/libMessages';
-import { playExitAnimation } from '../../helpers/playExitAnimation';
 import { useBodyScrollLock } from '../../hooks/useBodyScrollLock';
 import { useComponentEffect } from '../../hooks/useComponentEffect';
+import { useExitAnimation } from '../../hooks/useExitAnimation';
 import { useMessages } from '../../hooks/useLanguage';
 import { Button, type ExternalButtonConfig } from '../Button';
 import { Icon, IconName } from '../Icon';
@@ -68,15 +68,7 @@ export const Modal: FC<ModalProps> = ({
     const defaultButtonRef = useRef<HTMLButtonElement>(null);
     useModalKeyboard({ isOpen, overlayRef, modalRef, defaultButtonRef });
 
-    const attachOverlay = useCallback((overlay: HTMLDivElement | null) => {
-        if (!overlay) return;
-        overlayRef.current = overlay;
-
-        return () => {
-            overlayRef.current = null;
-            playExitAnimation(overlay, 'modal-overlay--leaving');
-        };
-    }, []);
+    const attachOverlay = useExitAnimation('modal-overlay--leaving', overlayRef);
 
     // Escape must close only the topmost modal. Every open Modal attaches its
     // own document listener, so without this one keypress closed the whole

@@ -75,6 +75,8 @@
     // Read by script as well as by CSS, so keep them in `ms`.
     --motion-duration-enter: 220ms;
     --motion-duration-exit: 180ms;
+    // Menus, calendars and popovers: long enough to soften them, too short to wait for.
+    --motion-duration-quick: 120ms;
     --motion-duration-move: 280ms;
     --motion-duration-flash: 1600ms;
     --motion-easing: cubic-bezier(0.2, 0, 0, 1);
@@ -88,6 +90,7 @@
     :root {
         --motion-duration-enter: 0ms;
         --motion-duration-exit: 0ms;
+        --motion-duration-quick: 0ms;
         --motion-duration-move: 0ms;
     }
 }

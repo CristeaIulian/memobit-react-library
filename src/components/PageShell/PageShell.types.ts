@@ -1,6 +1,7 @@
 import { ReactNode } from 'react';
 
 import type { UseAccountMenuOptions } from '../../hooks/useAccountMenu';
+import type { AppFullscreenOptions } from '../../hooks/useFullscreenMenuItem';
 import { ButtonVariant } from '../Button';
 import { IconName } from '../Icon';
 import { MenuHamburgerItem } from '../MenuHamburger';
@@ -375,6 +376,8 @@ export interface AppFrameProps {
     theme?: AppFrameTheme;
     /** App-specific menu entries, listed before the account ones. Page actions join them on small screens. */
     menuItems?: MenuHamburgerItem[];
+    /** Phones and tablets get a "Full screen" menu entry, off until picked. This changes how it works in this app. */
+    fullscreen?: AppFullscreenOptions;
     /** An app-wide indicator shown beside the page menu on every page and device: a notifications bell, a monitor's health. Keep it small. */
     status?: ReactNode;
     children: ReactNode;

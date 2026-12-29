@@ -2,6 +2,8 @@ import { type CSSProperties, type MouseEvent, type ReactElement, useEffect, useR
 
 import { createPortal } from 'react-dom';
 
+import { useExitAnimation } from '../../hooks/useExitAnimation';
+
 import './ContextMenu.scss';
 
 interface ContextMenuProps {
@@ -25,6 +27,8 @@ const anchorRect = (target: EventTarget | null | undefined, position: { x: numbe
 
 export const ContextMenu = ({ target, position, onClose, children, autoClose = false }: ContextMenuProps) => {
     const menuRef = useRef<HTMLDivElement>(null);
+    const attachMenu = useExitAnimation('memobit-context-menu--leaving', menuRef);
+    const attachBackdrop = useExitAnimation<HTMLDivElement>('memobit-context-menu-back-drop--leaving');
     const [isVisible, setIsVisible] = useState(false);
     const [menuStyle, setMenuStyle] = useState<CSSProperties>(() => {
         const rect = anchorRect(target, position);
@@ -134,6 +138,7 @@ export const ContextMenu = ({ target, position, onClose, children, autoClose = f
     return createPortal(
         <>
             <div
+                ref={attachBackdrop}
                 style={{
                     position: 'fixed',
                     inset: 0,
@@ -143,7 +148,7 @@ export const ContextMenu = ({ target, position, onClose, children, autoClose = f
                 onClick={onClose}
             />
             <div
-                ref={menuRef}
+                ref={attachMenu}
                 className={`memobit-context-menu ${isVisible ? 'memobit-context-menu--visible' : ''}`}
                 style={menuStyle}
                 onClick={handleMenuClick}

@@ -537,6 +537,11 @@
     }
 }
 
+// The page behind an open sheet doesn't scroll.
+.page-sheet-open {
+    overflow: hidden;
+}
+
 .page-sheet {
     position: fixed;
     inset: 0;
@@ -546,6 +551,7 @@
         position: absolute;
         inset: 0;
         background-color: var(--backdrop-color);
+        animation: page-sheet-fade-in var(--motion-duration-move) var(--motion-easing);
     }
 
     &__panel {
@@ -560,7 +566,7 @@
         color: var(--modal-color);
         border-radius: var(--radius) var(--radius) 0 0;
         box-shadow: var(--modal-box-shadow);
-        animation: page-sheet-up var(--transition-moderate);
+        animation: page-sheet-up var(--motion-duration-move) var(--motion-easing);
 
         &--tall {
             height: 92dvh;
@@ -620,6 +626,30 @@
     &--settling &__backdrop {
         transition: opacity var(--transition-fast);
     }
+
+    // Closed already: playExitAnimation keeps the sheet on screen for as long as this animation lasts. It shows
+    // nothing itself; the panel and the backdrop move, from wherever a pull left them.
+    &--leaving {
+        animation: page-sheet-leave var(--motion-duration-move) forwards;
+    }
+
+    &--leaving &__backdrop {
+        animation: page-sheet-fade-out var(--motion-duration-move) var(--motion-easing-exit) forwards;
+    }
+
+    &--leaving &__panel {
+        animation: page-sheet-down var(--motion-duration-move) var(--motion-easing-exit) forwards;
+
+        // A transform would shift a modal or drawer open inside the sheet, which is fixed to the screen.
+        &:has(.modal-overlay, .drawer) {
+            animation-name: page-sheet-fade-out;
+        }
+
+        // Putting the sheet back restarts every animation inside it, so the content would fade in again on its way out.
+        * {
+            animation: none !important;
+        }
+    }
 }
 
 @keyframes page-sheet-up {
@@ -628,11 +658,31 @@
     }
 }
 
-@media (prefers-reduced-motion: reduce) {
-    .page-sheet__panel {
-        animation: none;
+@keyframes page-sheet-down {
+    to {
+        transform: translateY(100%);
     }
+}
 
+@keyframes page-sheet-fade-in {
+    from {
+        opacity: 0;
+    }
+}
+
+@keyframes page-sheet-fade-out {
+    to {
+        opacity: 0;
+    }
+}
+
+@keyframes page-sheet-leave {
+    to {
+        visibility: visible;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
     .page-sheet--settling .page-sheet__panel,
     .page-sheet--settling .page-sheet__backdrop {
         transition: none;

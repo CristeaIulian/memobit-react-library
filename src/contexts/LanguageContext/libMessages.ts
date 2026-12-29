@@ -201,6 +201,8 @@ const en = {
 
     // Account menu
     accountTheme: 'Theme',
+    fullscreenEnter: 'Full screen',
+    fullscreenExit: 'Exit full screen',
     accountChangePassword: 'Change Password',
     accountTwoFactor: 'Two-factor Authentication',
     accountLinkWatch: 'Link a watch',
@@ -665,6 +667,8 @@ const ro: typeof en = {
 
     // Account menu
     accountTheme: 'Temă',
+    fullscreenEnter: 'Ecran complet',
+    fullscreenExit: 'Ieși din ecranul complet',
     accountChangePassword: 'Schimbă parola',
     accountTwoFactor: 'Autentificare în doi pași',
     accountLinkWatch: 'Conectează un ceas',

@@ -1,8 +1,8 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 
 import { libMessages } from '../../contexts/LanguageContext/libMessages';
-import { playExitAnimation } from '../../helpers/playExitAnimation';
 import { useBodyScrollLock } from '../../hooks/useBodyScrollLock';
+import { useExitAnimation } from '../../hooks/useExitAnimation';
 import { useMessages } from '../../hooks/useLanguage';
 import { Button, type ButtonProps, type ExternalButtonConfig } from '../Button';
 import { Icon, IconName } from '../Icon';
@@ -21,11 +21,6 @@ let drawerStackCounter = 0;
 
 /** The stack indices currently on screen, in the order they opened. */
 const openDrawers: number[] = [];
-
-const attachOverlay = (overlay: HTMLDivElement | null) => {
-    if (!overlay) return;
-    return () => playExitAnimation(overlay, 'drawer-overlay--leaving');
-};
 
 export interface DrawerHeaderAction {
     id: string;
@@ -104,19 +99,8 @@ export const Drawer: React.FC<DrawerProps> = ({
     // A bottom sheet closes the way a phone's do: pulled down by its top.
     const isSheet = position === 'bottom';
     const sheetDrag = useSheetDrag(isSheet, onClose);
-    const { sheetRef } = sheetDrag;
-    const attachDrawer = useCallback(
-        (drawer: HTMLDivElement | null) => {
-            if (!drawer) return;
-            sheetRef.current = drawer;
-
-            return () => {
-                sheetRef.current = null;
-                playExitAnimation(drawer, 'drawer--leaving');
-            };
-        },
-        [sheetRef]
-    );
+    const attachOverlay = useExitAnimation<HTMLDivElement>('drawer-overlay--leaving');
+    const attachDrawer = useExitAnimation('drawer--leaving', sheetDrag.sheetRef);
     const dragHandle = isSheet ? sheetDrag.handleProps : {};
 
     useEffect(() => {

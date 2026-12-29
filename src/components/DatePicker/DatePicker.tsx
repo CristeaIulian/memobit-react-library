@@ -4,6 +4,7 @@ import { createPortal } from 'react-dom';
 
 import { libMessages } from '../../contexts/LanguageContext/libMessages';
 import { APP_DATE_FORMAT, formatDate } from '../../helpers/Datetime';
+import { useExitAnimation } from '../../hooks/useExitAnimation';
 import { useLanguage, useMessages } from '../../hooks/useLanguage';
 import type { TimeValue } from '../AnalogClock';
 import { Calendar, CalendarDateRange, CalendarProps } from '../Calendar';
@@ -61,6 +62,7 @@ export const DatePicker: React.FC<DatePickerProps> = ({
 
     const inputRef = useRef<HTMLDivElement>(null);
     const dropdownRef = useRef<HTMLDivElement>(null);
+    const attachDropdown = useExitAnimation('datepicker__dropdown--leaving', dropdownRef);
 
     useEffect(() => {
         if (withTime && value instanceof Date) {
@@ -272,7 +274,7 @@ export const DatePicker: React.FC<DatePickerProps> = ({
                     </div>
                 ) : (
                     createPortal(
-                        <div ref={dropdownRef} className="datepicker__dropdown" style={dropdownStyle}>
+                        <div ref={attachDropdown} className="datepicker__dropdown" style={dropdownStyle}>
                             <Tooltip title={t.close}>
                                 <button type="button" className="datepicker__dropdown-close" onClick={handleClosePanel}>
                                     <Icon name="clear" />
