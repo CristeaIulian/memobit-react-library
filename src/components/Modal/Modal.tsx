@@ -1,4 +1,4 @@
-import { FC, MouseEvent, ReactElement, ReactNode, useEffect, useRef } from 'react';
+import { FC, MouseEvent, ReactElement, ReactNode, useCallback, useEffect, useRef } from 'react';
 
 import { createPortal } from 'react-dom';
 
@@ -10,6 +10,7 @@ import { Button, type ExternalButtonConfig } from '../Button';
 import { Icon, IconName } from '../Icon';
 import { Tooltip } from '../Tooltip';
 
+import { playModalExit } from './playModalExit';
 import { isTopmostOverlay, useModalKeyboard } from './useModalKeyboard';
 
 import './Modal.scss';
@@ -67,6 +68,16 @@ export const Modal: FC<ModalProps> = ({
     const defaultButtonRef = useRef<HTMLButtonElement>(null);
     useModalKeyboard({ isOpen, overlayRef, modalRef, defaultButtonRef });
 
+    const attachOverlay = useCallback((overlay: HTMLDivElement | null) => {
+        if (!overlay) return;
+        overlayRef.current = overlay;
+
+        return () => {
+            overlayRef.current = null;
+            playModalExit(overlay);
+        };
+    }, []);
+
     // Escape must close only the topmost modal. Every open Modal attaches its
     // own document listener, so without this one keypress closed the whole
     // stack — a dialog opened on top of another took its parent down with it,
@@ -97,7 +108,7 @@ export const Modal: FC<ModalProps> = ({
     const hasFooter = primary || secondary || tertiary;
 
     const modalContent = (
-        <div ref={overlayRef} className="modal-overlay" onClick={onOverlayClick}>
+        <div ref={attachOverlay} className="modal-overlay" onClick={onOverlayClick}>
             <div
                 ref={modalRef}
                 tabIndex={-1}

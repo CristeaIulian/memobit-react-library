@@ -12,6 +12,28 @@
     padding: var(--spacing-16);
     align-items: center;
     justify-content: center;
+    // The overlay fades with the modal inside it, so the modal itself only has to move.
+    animation: modal-overlay-in var(--motion-duration-enter) var(--motion-easing);
+
+    // Closed already: playModalExit keeps it on screen until this fade ends.
+    &--leaving {
+        animation: modal-overlay-out var(--motion-duration-exit) var(--motion-easing-exit) forwards;
+
+        // Putting the overlay back restarts every animation inside it, so the content would fade in again on its way out.
+        * {
+            animation: none !important;
+        }
+
+        // A transform would shift another modal open inside this one, whose overlay is fixed to the screen.
+        > .modal:not(:has(.modal-overlay)) {
+            animation: modal-out var(--motion-duration-exit) var(--motion-easing-exit) forwards !important;
+        }
+
+        // It reloads when put back.
+        iframe {
+            visibility: hidden;
+        }
+    }
 }
 
 .modal {
@@ -33,6 +55,7 @@
     box-shadow: var(--modal-surface-box-shadow, var(--modal-box-shadow));
     -webkit-overflow-scrolling: touch;
     touch-action: pan-y;
+    animation: modal-in var(--motion-duration-enter) var(--motion-easing);
 
     // Focused as it opens when no button is, so the keyboard acts here and not on the page behind.
     &:focus {
@@ -132,6 +155,30 @@
     // absorbs the slack and scrolls, so the header and footer stay pinned as usual.
     &--full-height {
         height: 100%;
+    }
+}
+
+@keyframes modal-overlay-in {
+    from {
+        opacity: 0;
+    }
+}
+
+@keyframes modal-overlay-out {
+    to {
+        opacity: 0;
+    }
+}
+
+@keyframes modal-in {
+    from {
+        transform: translateY(var(--spacing-24)) scale(0.95);
+    }
+}
+
+@keyframes modal-out {
+    to {
+        transform: translateY(var(--spacing-12)) scale(0.97);
     }
 }
 

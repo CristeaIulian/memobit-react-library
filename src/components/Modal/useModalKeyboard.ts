@@ -15,9 +15,9 @@ interface ModalKeyboardOptions {
 const findAll = (root: HTMLElement, selector: string): HTMLElement[] =>
     [...root.querySelectorAll<HTMLElement>(selector)].filter(element => !element.matches(':disabled') && element.getClientRects().length > 0);
 
-/** The last overlay in the document is the one on top, see the note on Escape in Modal. */
+/** The last overlay in the document is the one on top, see the note on Escape in Modal. One that is fading out (inert) no longer counts. */
 export const isTopmostOverlay = (overlay: HTMLElement | null): boolean => {
-    const overlays = document.querySelectorAll('.modal-overlay');
+    const overlays = document.querySelectorAll('.modal-overlay:not([inert], [inert] *)');
     return overlay !== null && overlays[overlays.length - 1] === overlay;
 };
 
