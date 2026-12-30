@@ -121,13 +121,33 @@ const OptionList: FC<{
         onChange(isSelected(option) && control !== 'radio' ? null : option.value);
     };
 
+    // Both links stay in place and only dim, so a second click never lands on the opposite one.
+    const selectAllLinks = (addable: FilterOption[]) =>
+        spec.kind === 'multi' &&
+        spec.selectAll && (
+            <div className="filter-field__links">
+                <button
+                    type="button"
+                    className="filter-field__link"
+                    disabled={addable.length === 0}
+                    onClick={() => onChange([...selected, ...addable.map(option => option.value)])}
+                >
+                    {t.pageSelectAll}
+                </button>
+                <button type="button" className="filter-field__link" disabled={selected.length === 0} onClick={() => onChange([])}>
+                    {t.pageUnselectAll}
+                </button>
+            </div>
+        );
+    const unselected = spec.options.filter(option => !isSelected(option));
+
     if (control === 'segmented') {
         const items: SegmentedItem[] = [{ value: null, label: t.pageAny }, ...spec.options.map(option => ({ value: option.value, label: option.label }))];
         return <Segmented items={items} value={selected[0] ?? null} onSelect={next => onChange(next)} />;
     }
 
     if (control === 'chips') {
-        return (
+        const chips = (
             <div className="filter-field__chips">
                 {spec.options.map(option => (
                     <WithHint key={option.value} hint={option.hint}>
@@ -153,6 +173,15 @@ const OptionList: FC<{
                 ))}
             </div>
         );
+        const links = selectAllLinks(unselected);
+        return links ? (
+            <div className="filter-field__stack">
+                {links}
+                {chips}
+            </div>
+        ) : (
+            chips
+        );
     }
 
     const mark = single ? 'radio' : 'check';
@@ -172,10 +201,11 @@ const OptionList: FC<{
 
     if (control === 'search-list') {
         const picked = spec.options.filter(isSelected);
-        const rest = spec.options.filter(option => !isSelected(option) && matchesSearch(query, option.label));
+        const rest = unselected.filter(option => matchesSearch(query, option.label));
         return (
             <div className="filter-field__stack">
                 <InputSearch value={query} placeholder={t.pageSearchOptions(spec.label)} onChange={setQuery} />
+                {selectAllLinks(rest)}
                 <div className="filter-field__options">
                     {picked.map(row)}
                     {picked.length > 0 && rest.length > 0 && <div className="filter-field__divider" />}
@@ -200,6 +230,7 @@ const OptionList: FC<{
     const shown = isLong && !showAll ? spec.options.filter((option, index) => index < CHECKLIST_PREVIEW || isSelected(option)) : spec.options;
     return (
         <div className="filter-field__stack">
+            {selectAllLinks(unselected)}
             <div className="filter-field__rows">{shown.map(row)}</div>
             {isLong && (
                 <button type="button" className="filter-field__link" onClick={() => setShowAll(!showAll)}>

@@ -62,6 +62,11 @@ export interface MultiFilterSpec extends FilterSpecBase {
      * with a `defaultValue` of every option, for filters where everything is on until the user turns some off.
      */
     chips?: 'selected' | 'excluded';
+    /**
+     * Adds "Select all" and "Unselect all" links above the options. For filters where the picks are what the page works
+     * on. In a filter that only narrows a list, picking everything is mostly the same as picking nothing.
+     */
+    selectAll?: boolean;
 }
 
 export interface RangeFilterSpec extends FilterSpecBase {

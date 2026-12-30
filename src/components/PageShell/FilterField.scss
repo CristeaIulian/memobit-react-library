@@ -192,6 +192,17 @@
         &:hover {
             color: var(--links-hover-color);
         }
+
+        &:disabled {
+            color: var(--body-color-muted);
+            cursor: default;
+        }
+    }
+
+    &__links {
+        display: flex;
+        flex-wrap: wrap;
+        gap: var(--spacing-4) var(--spacing-16);
     }
 
     &__rating {
@@ -235,6 +246,11 @@
 
         .filter-field__options {
             max-height: none;
+        }
+
+        .filter-field__links .filter-field__link {
+            padding: var(--spacing-8) 0;
+            font-size: var(--font-size-md);
         }
 
         .filter-field__switch-label {
